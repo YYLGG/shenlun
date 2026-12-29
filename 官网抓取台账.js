@@ -1,7 +1,7 @@
 /* 由 fetch_official.js 自动生成，供网页读取每日真实抓取结果 */
 const FETCH_LEDGER = {
   "date": "2026-12-29",
-  "fetchedAt": "2026-12-29 16:45:48",
+  "fetchedAt": "2026-12-29 16:50:13",
   "sources": [
     {
       "id": "gov_policy",
@@ -95,53 +95,7 @@ const FETCH_LEDGER = {
     }
   ],
   "added": {
-    "affairs": [
-      {
-        "id": "a36",
-        "date": "2026-12-28",
-        "title": "刑事诉讼法修正草案二审稿拟完善对查扣冻的检察监督",
-        "url": "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261228_459474.html",
-        "points": [
-          "刑事诉讼法修正草案二审稿拟完善对查扣冻的检察监督_中国人大网"
-        ]
-      },
-      {
-        "id": "a37",
-        "date": "2026-12-28",
-        "title": "金融法草案三审 进一步规范金融产品营销行为",
-        "url": "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261228_459549.html",
-        "points": [
-          "金融法草案三审 进一步规范金融产品营销行为_中国人大网"
-        ]
-      },
-      {
-        "id": "a38",
-        "date": "2026-12-28",
-        "title": "托育服务法草案二审 明确普惠性托育机构收费实行政府指导价",
-        "url": "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261228_459546.html",
-        "points": [
-          "托育服务法草案二审明确普惠性托育机构收费实行政府指导价_中国人大网"
-        ]
-      },
-      {
-        "id": "a39",
-        "date": "2026-12-28",
-        "title": "价格法拟修改 健全价格治理机制",
-        "url": "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261228_459544.html",
-        "points": [
-          "价格法拟修改 健全价格治理机制_中国人大网"
-        ]
-      },
-      {
-        "id": "a40",
-        "date": "2026-12-28",
-        "title": "我国拟为产业工人队伍建设专门立法",
-        "url": "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261228_459543.html",
-        "points": [
-          "我国拟为产业工人队伍建设专门立法_中国人大网"
-        ]
-      }
-    ],
+    "affairs": [],
     "mil": [],
     "bj": []
   },
@@ -171,7 +125,7 @@ const FETCH_LEDGER = {
       ]
     }
   ],
-  "detailsFetched": 7,
+  "detailsFetched": 2,
   "errors": [],
   "policyAudit": {
     "totalSinceJune": 71,
@@ -181,7 +135,7 @@ const FETCH_LEDGER = {
   },
   "totals": {
     "MATERIALS": 167,
-    "AFFAIRS": 70,
+    "AFFAIRS": 62,
     "MIL_DATA": 14,
     "BJ_DATA": 18,
     "latestAffairDate": "2026-12-29"

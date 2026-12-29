@@ -232,6 +232,18 @@ async function main() {
     return false;
   };
   const existingAffairs = new Set(data.AFFAIRS.flatMap(a => [normTitle(a.title), mainNorm(a.title)]));
+  // 同议题去重：人大立法动态与法律草案审议常对同一部法律连续发稿，按议题+近2日窗口去重
+  const TOPIC_RE = /产业工人|价格治理|价格法|金融法|托育服务法|招标投标法|公路法|刑事诉讼法|消防救援人员法|金融许可证|侮辱诽谤教师|证据为根据|国有资产法|社会保险法/g;
+  const topicKeys = t => Array.from(new Set(String(t || '').match(TOPIC_RE) || []));
+  const topicDates = new Map();
+  for (const a of data.AFFAIRS) for (const k of topicKeys(a.title)) {
+    if (!topicDates.has(k)) topicDates.set(k, []);
+    topicDates.get(k).push(a.date);
+  }
+  const nearTopicDup = (title, date) => {
+    const ts = Date.parse(date);
+    return topicKeys(title).some(k => (topicDates.get(k) || []).some(d => Math.abs(Date.parse(d) - ts) <= 2 * 86400000));
+  };
   const existingMil = new Set(data.MIL_DATA.map(a => normTitle(a.title)));
   const existingBj = new Set(data.BJ_DATA.map(a => normTitle(a.title)));
   const existingMaterials = new Set(data.MATERIALS.map(m => normTitle(m.title)));
@@ -306,14 +318,21 @@ async function main() {
   const newsCands = items.filter(x =>
     x.kind === 'news' && x.date >= daysAgo(3) &&
     !DISTRICT.test(x.title) && !/\/ywdt\/gqrd\//.test(x.url) && /市政协/.test(x.title) === false && !/印发《|关于印发/.test(x.title) &&
-    !isDupTitle(x.title, existingAffairs) && !NEWS_NOISE.test(x.title) && HIGH_VALUE.test(x.title)
+    !isDupTitle(x.title, existingAffairs) && !nearTopicDup(x.title, x.date) &&
+    !NEWS_NOISE.test(x.title) && HIGH_VALUE.test(x.title)
   );
   // 每天最多取 2 条北京市级动态，优先保证中央要闻与讲话不遗漏
   let bjNewsUsed = 0;
+  const usedTopics = new Map();
   const newsSelected = newsCands.filter(x => {
     if (x.sourceId !== 'bj_news') return true;
     if (bjNewsUsed >= 2) return false;
     bjNewsUsed++;
+    return true;
+  }).filter(x => {
+    const ks = topicKeys(x.title);
+    if (ks.some(k => usedTopics.has(k))) return false;
+    ks.forEach(k => usedTopics.set(k, x.date));
     return true;
   }).slice(0, 12);
   const maxAffairs = data.AFFAIRS.length && data.AFFAIRS.map(a => a.date).sort().pop() < daysAgo(2) ? 8 : 5;
