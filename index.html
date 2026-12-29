@@ -133,6 +133,9 @@
         <div class="nav-search-results" id="globalSearchResults"></div>
       </div>
 
+      <!-- 每日更新态势（真实抓取结果） -->
+      <div class="panel mt" id="navPulse"></div>
+
       <!-- 栏目导航 -->
       <div class="nav-group-block">
         <div class="ngb-hd"><h3>复习概览</h3></div>
@@ -162,7 +165,7 @@
           <span class="guide-arrow">→</span>
           <div class="guide-step"><span class="gs-num">4</span><div><b>军转特色 / 北京市情</b><p>掌握差异化考点与本地语感</p></div></div>
           <span class="guide-arrow">→</span>
-          <div class="guide-step"><span class="gs-num">5</span><div><b>申论技法 / 表达库</b><p>从素材到分数，学方法练表达</p></div></div>
+          <div class="guide-step"><span class="gs-num">5</span><div><b>纲要 · 问答日课</b><p>夯实理论根基，内化规范表达</p></div></div>
         </div>
       </div>
     </section>
@@ -195,6 +198,9 @@
           <div class="stat-label">本月已坚持(天)</div>
         </div>
       </div>
+
+      <!-- 今日官网更新态势 -->
+      <div class="panel mt" id="homePulse"></div>
 
       <div class="home-grid">
         <!-- 今日金句 -->
@@ -246,6 +252,21 @@
         </div>
         <div class="five-grid" id="fiveOverview"></div>
       </div>
+
+      <!-- 军转与北京市情速览 -->
+      <div class="panel mt">
+        <div class="panel-head"><h3>军转特色 · 北京市情最新动态</h3></div>
+        <div class="mini-duo" id="homeSpecialDuo"></div>
+      </div>
+
+      <!-- 近7日推送速达 -->
+      <div class="panel mt">
+        <div class="panel-head">
+          <h3>近 7 日推送速达</h3>
+          <a class="text-btn" data-goto="push">全部归档 →</a>
+        </div>
+        <div class="quick-push" id="homeQuickPush"></div>
+      </div>
     </section>
 
     <!-- ---------- 每日推送存档 ---------- -->
@@ -271,16 +292,21 @@
       <div class="page-head">
         <div>
           <h2 class="page-title">时政要闻速览</h2>
-          <p class="page-sub">习近平最新讲话、中央全会与全国人大会议决议、《求是》等权威媒体文章、APEC等国内时事，按时间与层级梳理。</p>
+          <p class="page-sub">每日从中国政府网、北京市政府等官网自动抓取增量更新，涵盖最新讲话、中央会议与人大决议、首都重大部署与权威时政，按时间与层级梳理。</p>
         </div>
       </div>
 
       <div class="notice-bar">
         <span class="notice-ico">i</span>
-        <span>本栏目补充<b>公文之外</b>的最新时政：最新讲话与会议决议为最高优先级；<b>《求是》、人民日报、青年网</b>等权威媒体文章用作话题与思想归纳；<b>APEC</b> 等重大时事作为时代背景。每条均附原文链接。</span>
+        <span>本栏目补充<b>公文之外</b>的最新时政：优先收录<b>中国政府网要闻、中央会议与讲话</b>，兼顾<b>北京市政府要闻</b>与权威媒体述评。全部条目直接摘自官方原文并附可访问链接，每日自动增量更新，杜绝滞后与臆造。</span>
       </div>
 
       <div class="word-filter" id="affairsFilter"></div>
+      <div class="affairs-range" id="affairsRange">
+        <button class="filter-btn active" data-range="all">全部时政</button>
+        <button class="filter-btn" data-range="7">近 7 日</button>
+        <button class="filter-btn" data-range="30">近 30 日</button>
+      </div>
       <div class="result-meta" id="affairsMeta"></div>
       <div class="affairs-list" id="affairsList"></div>
     </section>
@@ -296,7 +322,7 @@
 
       <div class="notice-bar">
         <span class="notice-ico">i</span>
-        <span>优先级规则：<b>中共中央/国务院（一级）</b> &gt; 中央部委（二级） &gt; 省级政府（三级） &gt; 权威媒体话题（参考）。经济、社会领域全量推送，其余领域以中央发布为主。</span>
+        <span>优先级规则：<b>中共中央/国务院（一级）</b> &gt; 中央部委（二级） &gt; 省级政府（三级） &gt; 权威媒体话题（参考）。每份材料附<b>核心要点、申论应用与答题语言转化卡</b>，并可直接跳转官方原文核验。</span>
       </div>
 
       <!-- 领域标签 -->
@@ -328,10 +354,16 @@
           <option value="规划纲要">规划纲要</option>
           <option value="实施意见">实施意见</option>
         </select>
+        <select id="dateFilter" aria-label="发布时间">
+          <option value="all">全部时间</option>
+          <option value="7">近 7 日新入库</option>
+          <option value="30">近 30 日</option>
+        </select>
         <label class="sort-toggle">
           <input type="checkbox" id="prioritySort" checked>
           <span>按优先级排序</span>
         </label>
+        <button class="text-btn" id="resetFilter" type="button">重置筛选 ↺</button>
       </div>
 
       <div class="result-meta" id="resultMeta"></div>
@@ -488,6 +520,7 @@
             <h3 id="studyTitle"></h3>
             <div class="study-body" id="studyBody"></div>
             <div class="study-points" id="studyPoints"></div>
+            <div class="study-link-box" id="studyLinkBox"></div>
             <button class="study-done-btn" id="studyDoneBtn">○ 标记本课已学</button>
           </div>
         </div>
@@ -503,6 +536,8 @@
           <p class="cal-note">提示：点击日历中的日期可切换查看当日学习内容。</p>
         </div>
       </div>
+
+      <div class="panel mt" id="studyMap"></div>
     </section>
 
     <!-- ---------- 军转特色专题 ---------- -->
@@ -527,30 +562,6 @@
       </div>
       <div class="panel"><div class="special-intro">北京考试地域性强，用本地案例与规范表达作答能显著提升辨识度。核心记忆点：<b>四个中心、四个服务、都产人城安全、接诉即办、七有五性、绣花功夫</b>。</div></div>
       <div class="panel mt" id="bjList"></div>
-    </section>
-
-    <!-- ---------- 申论技法与真题 ---------- -->
-    <section class="view" id="view-skills">
-      <div class="page-head">
-        <div>
-          <h2 class="page-title">申论技法与真题</h2>
-          <p class="page-sub">五大题型答题框架 ＋ 真题特点与范文研读，把素材转化为分数的桥。</p>
-        </div>
-      </div>
-      <div class="panel"><div class="special-intro">资料库解决了"写什么"，本栏目解决"怎么写"。建议按题型逐个掌握框架，再用范文拆解练习迁移。示例题例依据公开考情整理，为仿真题例而非历年原题。</div></div>
-      <div class="panel mt" id="skillsList"></div>
-    </section>
-
-    <!-- ---------- 规范表达句式库 ---------- -->
-    <section class="view" id="view-express">
-      <div class="page-head">
-        <div>
-          <h2 class="page-title">规范表达句式库</h2>
-          <p class="page-sub">开头、过渡、对策、结尾的规范句式，口语转公文表达，以及军转与北京专属表达。</p>
-        </div>
-      </div>
-      <div class="panel"><div class="special-intro">申论语言的核心是<b>去口语化、用规范词</b>。本栏目按场景分类，可直接套用的句式与替换词，建议结合金句与热点词一起记忆。</div></div>
-      <div class="panel mt" id="expressList"></div>
     </section>
 
     <!-- ---------- 政策时间轴 ---------- -->
@@ -590,12 +601,12 @@
         <p>本网页面向北京军转干部申论考核复习，围绕"五位一体"总体布局整理政策材料与理论学习内容，辅助理解政策精神、积累规范表达、提升作答能力。</p>
 
         <h3>二、材料来源与优先级</h3>
-        <p>政策材料取自<b>中国政府网（www.gov.cn）</b>、教育部等中央及省级以上政府官方网站，全部为<b>2026年6月以后</b>发布的公文，文种含<b>意见、指导意见、通知、办法、条例、批复、方案</b>等；热点词由本批公文归纳而来。非公文类的《求是》、旗帜网等权威媒体文章仅作话题与金句参考，不计入公文。系统按来源层级标注优先级，<b>最上级文件为最优先</b>，每份材料均附官方原文链接，建议结合原文深读。</p>
+        <p>政策材料取自<b>中国政府网（www.gov.cn）</b>、<b>北京市政府（beijing.gov.cn）</b>、<b>退役军人事务部（mva.gov.cn）</b>及教育部等中央与省级以上政府官方网站，全部为<b>2026年6月以后</b>发布的公文，文种含<b>意见、指导意见、通知、办法、条例、批复、方案、规划</b>等；热点词由本批公文归纳而来。系统按来源层级标注优先级，<b>最上级文件为最优先</b>，每份材料均附官方原文链接。每日自动访问官方栏目抓取最新条目，经链接与摘要核实后入库，并逐项校验线上实际内容。</p>
 
         <h3>三、栏目说明</h3>
         <ul>
           <li><b>今日概览</b>：每日金句、当日理论日课、时政速览与五位一体入口。</li>
-          <li><b>时政要闻速览</b>：分"最新讲话 / 会议决议 / 权威媒体 / 时事热点"四类，收录习近平最新讲话、二十届四中/五中全会公报、十四届全国人大四次会议决议、《求是》文章，以及 APEC、进博会等重大时事。</li>
+          <li><b>时政要闻速览</b>：分"最新讲话 / 会议决议 / 权威媒体 / 时事热点"四类，每日从中国政府网要闻、北京市政府要闻与中央部署栏目自动抓取增量更新，要点忠实摘录官方原文并附链接。</li>
           <li><b>五位一体材料库</b>：按经济、政治、文化、社会、生态分类，支持按层级、文种筛选与关键词搜索；经济、社会领域全量推送。</li>
           <li><b>主题·精神分类</b>：按8类政策主题与7类思想精神横向梳理材料与时政，一份内容可多标签。</li>
           <li><b>数据统计看板</b>：材料领域/层级/文种、主题/精神覆盖、时政占比的图表，以及关键词词云与热度排行。</li>
@@ -603,11 +614,9 @@
           <li><b>每日金句</b>：按日轮换并可收藏的重要论述。</li>
           <li><b>政策时间轴</b>：全部公文按日期倒序排列，看清政策演进脉络；时政内容归入「时政要闻速览」。</li>
           <li><b>学习进度打卡</b>：自动记录已学日课、已读材料与收藏金句，本机保存、形成闭环。</li>
-          <li><b>军转特色专题</b>：退役军人保障法、安置条例、强军思想、双拥与国防——差异化加分点。</li>
-          <li><b>北京市情专题</b>：四个中心、十五五规划、接诉即办、七有五性、京津冀协同——本地化语感。</li>
-          <li><b>申论技法与真题</b>：五大题型答题框架、真题特点与范文研读。</li>
-          <li><b>规范表达句式库</b>：开头/过渡/对策/结尾句式、口语转公文，及军转与北京专属表达。</li>
-          <li><b>纲要·问答日课</b>：《学习纲要（2023年版）》《学习问答》以月为单位循环，每天学一点，配套学习日历。</li>
+          <li><b>军转特色专题</b>：退役军人保障法、安置条例、强军思想、双拥与国防，并每日抓取退役军人事务部「本部信息」中的最新安置、双拥、优抚动态。</li>
+          <li><b>北京市情专题</b>：四个中心、十五五规划、接诉即办、七有五性、京津冀协同，并每日抓取北京市政府政策文件与要闻中的首都治理新动态。</li>
+          <li><b>纲要·问答日课</b>：《学习纲要（2023年版）》《学习问答》以月为单位循环，每天学一点，配套学习日历与理论—主题对照。</li>
         </ul>
 
         <h3>四、军转申论建议重点掌握的"四梁八柱"</h3>
@@ -618,7 +627,7 @@
           <li><b>最新精神</b>：二十届五中全会公报及《全面从严治党决定》、中央经济工作会议精神、《求是》年度重点文章。</li>
           <li><b>五位一体专项</b>：新质生产力、科技创新与产业融合、就业优先、乡村全面振兴、美丽中国、民生保障等中央意见。</li>
           <li><b>军转特色</b>：国防和军队现代化、退役军人保障法、军民融合、双拥工作等（作答涉及身份与岗位时尤为加分）。</li>
-          <li><b>时事热点</b>：APEC 深圳会议、进博会、"一带一路"、新质生产力、人工智能+、全国统一大市场等年度热词。</li>
+          <li><b>时事热点</b>："十五五"开局、新质生产力、人工智能+、全国统一大市场、就业优先、首都治理与双拥优待等高频主题（每日滚动更新）。</li>
         </ul>
 
         <h3>五、学习建议</h3>
@@ -643,6 +652,7 @@
 
 <script src="data.js"></script>
 <script src="push_archive.js"></script>
+<script src="官网抓取台账.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
