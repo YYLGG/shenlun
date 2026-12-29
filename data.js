@@ -3190,13 +3190,6 @@ const AFFAIRS = [
     points: ["中国人民银行12月25日发布消息称，要继续实施适度宽松的货币政策，加强宏观政策统筹协调，提高政策效能。"],
     use: "可作为深化改革与制度完善主题的最新权威时政依据，用于背景引述、分论点佐证或开头点题；要点摘自官方原文，引用请以原文为准。",
     link: { url: "https://www.beijing.gov.cn/ywdt/zybwdt/202612/t20261226_5019355.html", label: '北京市政府·原文' }
-  },
-  {
-    id: 'a26', cat: 'meeting', level: 2, date: '2026-12-29', org: '北京市人民政府',
-    title: "2026年市国动办全体会暨学习贯彻二十届五中全会精神辅导报告召开",
-    points: ["以更加昂扬的斗志，更加务实的作风，凝心聚力、真抓实干，奋力推动国防动员高质量发展，为实现建军一百年奋斗目标提供坚强支撑，以实际行动迎接党的二十一大胜利召开。"],
-    use: "可作为党的全面领导与政治建设主题的最新权威时政依据，用于背景引述、分论点佐证或开头点题；要点摘自官方原文，引用请以原文为准。",
-    link: { url: "https://www.beijing.gov.cn/ywdt/gzdt/202612/t20261229_5025971.html", label: '北京市政府·原文' }
   }
 ];
 
@@ -3533,7 +3526,6 @@ const AFFAIR_TAGS = {
   a23: { themes:["safe"], spirits:["open"] },
   a24: { themes:[], spirits:["rule"] },
   a25: { themes:["reform"], spirits:["innov","system"] },
-  a26: { themes:["party","safe"], spirits:["struggle"] }
 };
 
 /* ---------- 扩充关键词（在原热点词基础上追加） ----------
