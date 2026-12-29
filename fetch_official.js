@@ -38,7 +38,11 @@ const SOURCES = [
   { id: 'bj_policy', name: '北京市政府·政策文件', url: 'https://www.beijing.gov.cn/zhengce/zhengcefagui/', kind: 'policy', org: '北京市人民政府', level: 2 },
   { id: 'bj_news', name: '北京市政府·要闻动态', url: 'https://www.beijing.gov.cn/ywdt/', kind: 'news', org: '北京市人民政府', level: 2 },
   { id: 'bj_leaders', name: '北京市政府·中央部署', url: 'https://www.beijing.gov.cn/ywdt/dzyjs/', kind: 'news', org: '北京市人民政府', level: 2 },
-  { id: 'mva_news', name: '退役军人事务部·本部信息', url: 'https://www.mva.gov.cn/sy/xx/bnxx/', kind: 'mil', org: '退役军人事务部', level: 2 }
+  { id: 'mva_news', name: '退役军人事务部·本部信息', url: 'https://www.mva.gov.cn/sy/xx/bnxx/', kind: 'mil', org: '退役军人事务部', level: 2 },
+  { id: 'npc_law', name: '中国人大网·法律文件', url: 'http://www.npc.gov.cn/npc/c2/c12435/c12488/', kind: 'policy', org: '全国人民代表大会常务委员会', level: 1 },
+  { id: 'npc_decision', name: '中国人大网·决议决定', url: 'http://www.npc.gov.cn/npc/c2/c12435/c12489/', kind: 'policy', org: '全国人民代表大会常务委员会', level: 1 },
+  { id: 'npc_legislation', name: '中国人大网·立法动态', url: 'http://www.npc.gov.cn/npc/c2/c183/c199/', kind: 'news', org: '中国人大网', level: 1 },
+  { id: 'npc_draft', name: '中国人大网·法律草案审议', url: 'http://www.npc.gov.cn/npc/c2/c183/c12816/', kind: 'news', org: '中国人大网', level: 1 }
 ];
 
 const THEME_RULES = [
@@ -175,7 +179,7 @@ function insertBeforeClose(src, decl, addition) {
 function lit(v) { return JSON.stringify(String(v)); }
 
 const NEWS_NOISE = /【视频】|视频|图集|独家|快讯|讣告|任免|人事|唁电|悼念|逝世|运动会|球赛|旅游推介|主席会议|党组|分党组|离退休|老干部|考核|督查|辅导报告|专题辅导|全体会|工作会|推进会|调度会|座谈会|论坛|研讨会|交流会|表彰|颁奖/;
-const HIGH_VALUE = /习近平|李强|赵乐际|王沪宁|蔡奇|丁薛祥|李希|中共中央|政治局|全会|国务院|人大|规划|十五五|新质生产力|高质量|就业|民生|教育|科技|生态|绿色|改革|开放|安全|国防|军队|退役军人|双拥|安置|接诉即办|京津冀|首都|医疗|养老|乡村|人工智能|八项规定|全面从严治党/;
+const HIGH_VALUE = /习近平|李强|赵乐际|王沪宁|蔡奇|丁薛祥|李希|中共中央|政治局|全会|国务院|人大|规划|十五五|新质生产力|高质量|就业|民生|教育|科技|生态|绿色|改革|开放|安全|国防|军队|退役军人|双拥|安置|接诉即办|京津冀|首都|医疗|养老|乡村|人工智能|八项规定|全面从严治党|草案|审议|金融法|招标投标法|托育服务法|刑事诉讼法|价格治理|产业工人|备案审查|立法/;
 const MIL_KW = /退役军人|移交安置|安置|双拥|拥军|优抚|英烈|国防|强军|军队|服兵役|军转|烈士/;
 const BJ_KW = /十五五|接诉即办|京津冀|疏解|非首都功能|科技创新中心|城市更新|七有|五性|首都|数智北京|北京|就业|民生|教育|医疗|养老|绿色低碳|人工智能/;
 
@@ -251,7 +255,8 @@ async function main() {
   }
 
   // 去重并按日期倒序、来源层级优先（中央 > 北京市级 > 区级）
-  const PRIORITY = { gov_policy: 1, gov_news: 1, bj_leaders: 2, mva_news: 2, bj_policy: 3, bj_news: 4 };
+  const PRIORITY = { gov_policy: 1, gov_news: 1, npc_law: 1, npc_decision: 1, npc_legislation: 1, npc_draft: 1,
+    bj_leaders: 2, mva_news: 2, bj_policy: 3, bj_news: 4 };
   const DISTRICT = /大兴区|东城区|西城区|朝阳区|海淀区|丰台区|石景山区|通州区|昌平区|顺义区|房山区|门头沟区|平谷区|怀柔区|密云区|延庆区|延庆|经济技术开发区|经开区/;
   const uniq = new Map();
   for (const it of allItems) if (!uniq.has(it.url)) uniq.set(it.url, it);
@@ -268,10 +273,28 @@ async function main() {
     !DISTRICT.test(x.title) && !POLICY_NOISE.test(x.title)
   ).slice(0, 12);
   for (const c of policyCandidates.slice(0, 6)) c.excerpt = await getExcerpt(c.url);
+  const srcLabel = c => c.sourceId && c.sourceId.startsWith('npc') ? '中国人大网·原文'
+    : (c.level === 1 ? '中国政府网·政策原文' : '北京市政府·政策原文');
   ledger.policyCandidates = policyCandidates.map(c => ({
     title: c.title, date: c.date, org: c.org, level: c.level, url: c.url, sourceId: c.sourceId,
-    label: c.level === 1 ? '中国政府网·政策原文' : '北京市政府·政策原文', excerpt: c.excerpt || ''
+    label: srcLabel(c), excerpt: c.excerpt || ''
   }));
+
+  // ---- 1b) 政策覆盖审计：核对中国政府网「最新政策」全库 2026-06 后是否有漏入库的中央顶层文件 ----
+  let auditAll = [];
+  try {
+    const rawPolicy = await fetchText('https://www.gov.cn/zhengce/zuixin/ZUIXINZHENGCE.json');
+    auditAll = parseJsonList(rawPolicy, SOURCES[0]).filter(x => x.date >= '2026-06-01');
+  } catch (e) { ledger.errors.push('政策覆盖审计: ' + e.message); }
+  const auditMissing = auditAll
+    .filter(x => !isDupTitle(x.title, existingMaterials) && !isDupDoc(x.title) && !POLICY_NOISE.test(x.title))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  ledger.policyAudit = {
+    totalSinceJune: auditAll.length,
+    covered: auditAll.length - auditMissing.length,
+    missing: auditMissing.length,
+    items: auditMissing.slice(0, 20).map(x => ({ title: x.title, date: x.date, url: x.url, org: x.org }))
+  };
 
   // ---- 2) 时政要闻自动增量（近3日、官方链接、原文摘要）----
   const newsCands = items.filter(x =>
@@ -298,8 +321,9 @@ async function main() {
     const tg = tagsOf(c.title + pts.join(' '));
     const id = affId;
     affId = nextId(affId);
-    const label = c.sourceId.startsWith('bj') ? '北京市政府·原文' : '中国政府网·原文';
-    affEntries.push(`  {\n    id: '${id}', cat: '${cat}', level: 2, date: '${c.date}', org: '${c.org}',\n    title: ${lit(c.title)},\n    points: [${pts.map(lit).join(', ')}],\n    use: ${lit(useOf(c.title, pts, 'news'))},\n    link: { url: ${lit(c.url)}, label: '${label}' }\n  }`);
+    const label = c.sourceId.startsWith('npc') ? '中国人大网·原文' : (c.sourceId.startsWith('bj') ? '北京市政府·原文' : '中国政府网·原文');
+    const affLevel = c.sourceId.startsWith('npc') ? 1 : 2;
+    affEntries.push(`  {\n    id: '${id}', cat: '${cat}', level: ${affLevel}, date: '${c.date}', org: '${c.org}',\n    title: ${lit(c.title)},\n    points: [${pts.map(lit).join(', ')}],\n    use: ${lit(useOf(c.title, pts, 'news'))},\n    link: { url: ${lit(c.url)}, label: '${label}' }\n  }`);
     affTags.push(`  ${id}: { themes:[${tg.themes.map(lit).join(',')}], spirits:[${tg.spirits.map(lit).join(',')}] }`);
     ledger.added.affairs.push({ id, date: c.date, title: c.title, url: c.url, points: pts });
     affAdd++;

@@ -347,8 +347,11 @@
           <option value="批复">批复</option>
           <option value="方案">方案</option>
           <option value="决定">决定</option>
+          <option value="法律">法律</option>
+          <option value="规划">规划</option>
           <option value="规划纲要">规划纲要</option>
           <option value="实施意见">实施意见</option>
+          <option value="公告">公告</option>
         </select>
         <select id="dateFilter" aria-label="发布时间">
           <option value="all">全部时间</option>
@@ -569,11 +572,36 @@
       <div class="page-head">
         <div>
           <h2 class="page-title">政策时间轴</h2>
-          <p class="page-sub">全部公文按发布时间倒序排列，看清政策演进脉络；时政内容请见「时政要闻速览」。</p>
+          <p class="page-sub">2026年6月以来中共中央、国务院、全国人大、中央部委与北京市全部公文，按公文发布日期倒序、分月呈现。</p>
         </div>
       </div>
-      <div class="panel"><div class="special-intro">时间轴收录材料库<b>全部公文</b>，按发布日期由近及远排列。越靠上越新，便于把握政策延续性与演进脉络。时政内容不在本栏目，请前往「时政要闻速览」查看。</div></div>
+      <div class="panel"><div class="special-intro">时间轴收录材料库<b>全部公文</b>，覆盖<b>中共中央与国务院文件、全国人大法律与决定、中央部委政策、北京市级文件</b>，每条均可直达官方原文。可按发文机构、领域、月份与关键词筛选；时政动态请见「时政要闻速览」。</div></div>
+      <div class="panel mt" id="timelineStats"></div>
+      <div class="panel mt">
+        <div class="filter-bar">
+          <div class="search-box"><span>⌕</span><input type="text" id="tlKeyword" placeholder="搜索公文标题、发文机关、关键词…"></div>
+          <select id="tlOrg" aria-label="发文机构">
+            <option value="all">全部机构</option>
+            <option value="central">中共中央 · 国务院</option>
+            <option value="npc">全国人大及其常委会</option>
+            <option value="ministry">中央部委</option>
+            <option value="beijing">北京市</option>
+          </select>
+          <select id="tlDomain" aria-label="领域">
+            <option value="all">全部领域</option>
+            <option value="economy">经济建设</option>
+            <option value="politics">政治建设</option>
+            <option value="culture">文化建设</option>
+            <option value="social">社会建设</option>
+            <option value="eco">生态文明</option>
+          </select>
+          <select id="tlMonth" aria-label="月份"><option value="all">全部月份</option></select>
+          <button class="text-btn" id="tlReset" type="button">重置筛选 ↺</button>
+        </div>
+        <div class="result-meta" id="tlMeta"></div>
+      </div>
       <div class="panel mt" id="timelineList"></div>
+      <div class="panel mt" id="timelineCoverage"></div>
     </section>
 
     <!-- ---------- 学习进度打卡 ---------- -->

@@ -23,7 +23,11 @@ const state = {
   hideRoutine: true,
   pushMode: 'day',
   themeSel: null,
-  spiritSel: null
+  spiritSel: null,
+  tlOrg: 'all',
+  tlDomain: 'all',
+  tlMonth: 'all',
+  tlKeyword: ''
 };
 /* 事务性/征求意见类通知：申论备考价值低，默认可一键隐藏并在排序中降权 */
 const ROUTINE_RE = /征求意见|公开征集|名单|公示|揭榜|技术等级|运动员|需求清单|任免|贺电|致慰问电/;
@@ -1174,19 +1178,99 @@ function initBj() {
 }
 
 /* ---------- 政策时间轴 ---------- */
+/* ---------- 政策时间轴：全量公文 · 按机构/领域/月份筛选 · 分月呈现 ---------- */
+const TL_ORG_NAME = { central: '中共中央·国务院', npc: '全国人大', ministry: '中央部委', beijing: '北京市' };
+const TL_DOMAIN_NAME = { economy: '经济建设', politics: '政治建设', culture: '文化建设', social: '社会建设', eco: '生态文明' };
+function tlOrgOf(m) {
+  const o = String(m.org || '');
+  if (/北京市|北京/.test(o)) return 'beijing';
+  if (/全国人大|全国人民代表大会|中华人民共和国主席/.test(o)) return 'npc';
+  if (/中共中央|国务院|中央军委|中央纪委/.test(o)) return 'central';
+  return 'ministry';
+}
 function initTimeline() {
   const box = $('#timelineList');
   if (!box) return;
   box.className = 'panel mt';
-  const items = [];
-  // 政策时间轴只收录公文；时政内容见「时政要闻速览」栏目
-  MATERIALS.forEach(m => items.push({ date: m.date, kind: '公文', title: m.title, org: m.org, url: m.link && m.link.url, cls: '' }));
-  items.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-  box.innerHTML = `<div class="timeline-wrap">${items.map(it => `
-    <div class="tl-item ${it.cls}">
-      <div class="tl-meta"><span class="tl-kind">${it.kind}</span><span class="tl-date">${it.date}</span><span class="tl-org">${it.org}</span></div>
-      <div class="tl-title">${it.url ? `<a href="${it.url}" target="_blank" rel="noopener">${it.title} ↗</a>` : it.title}</div>
-    </div>`).join('')}</div>`;
+  const months = Array.from(new Set(MATERIALS.map(m => String(m.date || '').slice(0, 7)).filter(Boolean))).sort().reverse();
+  const monthSel = $('#tlMonth');
+  if (monthSel) months.forEach(ym => {
+    const opt = document.createElement('option');
+    opt.value = ym;
+    opt.textContent = ym.replace('-', '年') + '月';
+    monthSel.appendChild(opt);
+  });
+  const orgCount = { central: 0, npc: 0, ministry: 0, beijing: 0 };
+  const dates = MATERIALS.map(m => String(m.date || '')).filter(Boolean).sort();
+  MATERIALS.forEach(m => { orgCount[tlOrgOf(m)]++; });
+  const stats = $('#timelineStats');
+  if (stats) stats.innerHTML = `
+    <div class="map-metrics">
+      <div><b>${MATERIALS.length}</b><span>全量公文</span></div>
+      <div><b>${orgCount.central}</b><span>中共中央·国务院</span></div>
+      <div><b>${orgCount.npc}</b><span>全国人大法律决定</span></div>
+      <div><b>${orgCount.ministry}</b><span>中央部委 / 北京市 ${orgCount.ministry + orgCount.beijing}</span></div>
+    </div>
+    <div style="font-size:12px;color:var(--ink-2)">覆盖区间：<b>${dates[0] || '-'}</b> 至 <b>${dates[dates.length - 1] || '-'}</b> · 共 <b>${months.length}</b> 个月 · 全部公文均附官方原文链接</div>`;
+  const cov = $('#timelineCoverage');
+  const ledger = typeof FETCH_LEDGER !== 'undefined' ? FETCH_LEDGER : null;
+  if (cov && ledger) {
+    const ok = (ledger.sources || []).filter(s => s.ok).length;
+    const audit = ledger.policyAudit || {};
+    cov.innerHTML = `
+      <div class="map-h">每日官网抓取源覆盖（${ok}/${(ledger.sources || []).length} 实测成功）</div>
+      <div class="pulse-srcs">${(ledger.sources || []).map(s =>
+        `<span class="pulse-src ${s.ok ? 'ok' : 'bad'}">${s.name}<b>${s.ok ? '近7日 ' + s.recent + ' 条' : '失败'}</b></span>`).join('')}</div>
+      <div class="pulse-note">中国政府网「最新政策」全库核查：2026-06-01 以来共 <b>${audit.totalSinceJune || 0}</b> 条中央顶层文件，已覆盖 <b>${audit.covered || 0}</b> 条，待核实补充 <b>${audit.missing || 0}</b> 条。覆盖审计每日随抓取自动运行，杜绝漏抓。</div>`;
+  }
+  const render = () => {
+    const kw = state.tlKeyword.trim().toLowerCase();
+    let list = MATERIALS.filter(m => {
+      if (state.tlOrg !== 'all' && tlOrgOf(m) !== state.tlOrg) return false;
+      if (state.tlDomain !== 'all' && m.domain !== state.tlDomain) return false;
+      if (state.tlMonth !== 'all' && String(m.date || '').slice(0, 7) !== state.tlMonth) return false;
+      if (kw && !(m.title + ' ' + (m.org || '') + ' ' + (m.keyword || '')).toLowerCase().includes(kw)) return false;
+      return true;
+    }).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    const meta = $('#tlMeta');
+    if (meta) meta.textContent = `共 ${list.length} 份公文` +
+      (state.tlOrg !== 'all' ? ' · ' + TL_ORG_NAME[state.tlOrg] : '') +
+      (state.tlDomain !== 'all' ? ' · ' + TL_DOMAIN_NAME[state.tlDomain] : '') +
+      (state.tlMonth !== 'all' ? ' · ' + state.tlMonth : '');
+    if (!list.length) { box.innerHTML = '<div class="notice-bar">当前筛选条件下暂无公文，请重置筛选。</div>'; return; }
+    const groups = new Map();
+    list.forEach(m => {
+      const ym = String(m.date || '').slice(0, 7) || '其他';
+      if (!groups.has(ym)) groups.set(ym, []);
+      groups.get(ym).push(m);
+    });
+    box.innerHTML = Array.from(groups.entries()).map(([ym, arr]) => `
+      <div class="tl-month-hd">${ym.replace('-', '年')}月 <span>${arr.length} 份</span></div>
+      <div class="timeline-wrap">${arr.map(m => {
+        const o = tlOrgOf(m), url = m.link && m.link.url;
+        return `<div class="tl-item">
+          <div class="tl-meta">
+            <span class="tl-kind k-${o}">${TL_ORG_NAME[o]}</span>
+            <span class="tl-date">${m.date}</span>
+            <span class="tl-org">${m.org || ''}</span>
+            <span class="tl-kind k-domain">${TL_DOMAIN_NAME[m.domain] || ''}</span>
+          </div>
+          <div class="tl-title">${url ? `<a href="${url}" target="_blank" rel="noopener">${m.title} ↗</a>` : m.title}</div>
+        </div>`;
+      }).join('')}</div>`).join('');
+  };
+  const bind = (sel, key, ev) => { const el = $(sel); if (el) el.addEventListener(ev, e => { state[key] = e.target.value; render(); }); };
+  bind('#tlOrg', 'tlOrg', 'change');
+  bind('#tlDomain', 'tlDomain', 'change');
+  bind('#tlMonth', 'tlMonth', 'change');
+  bind('#tlKeyword', 'tlKeyword', 'input');
+  const reset = $('#tlReset');
+  if (reset) reset.addEventListener('click', () => {
+    state.tlOrg = 'all'; state.tlDomain = 'all'; state.tlMonth = 'all'; state.tlKeyword = '';
+    $('#tlOrg').value = 'all'; $('#tlDomain').value = 'all'; $('#tlMonth').value = 'all'; $('#tlKeyword').value = '';
+    render();
+  });
+  render();
 }
 
 /* ---------- 进度看板 ---------- */

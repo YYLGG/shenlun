@@ -130,6 +130,7 @@ const fetchCardHtml = (() => {
   return `
     <div class="doc-overview">抓取时间 <b>${esc(fetchInfo.fetchedAt)}</b>（北京时间） · 官方源 <b>${ok}/${fetchInfo.sources.length}</b> 成功 · 本次增量：时政 <b>${added.affairs.length}</b> 条、军转专题 <b>${added.mil.length}</b> 条、北京市情 <b>${added.bj.length}</b> 条 · 政策待核实候选 ${(fetchInfo.policyCandidates || []).length} 条</div>
     ${srcRows}
+    ${fetchInfo.policyAudit ? `<div style="margin-top:8px;font-size:11.5px;line-height:1.7;color:${fetchInfo.policyAudit.missing ? '#9c1c1c' : '#3a7d55'}"><b>中央政策覆盖审计：</b>中国政府网「最新政策」2026-06-01 以来共 ${fetchInfo.policyAudit.totalSinceJune} 条，已覆盖 ${fetchInfo.policyAudit.covered} 条，待核实 ${fetchInfo.policyAudit.missing} 条。</div>` : ''}
     ${(added.affairs.length || added.mil.length || added.bj.length) ? `<div style="margin-top:10px;font-size:11.8px;color:#555;line-height:1.8"><b>本次新增条目：</b><br>${[...added.affairs, ...added.mil, ...added.bj].map(x => '· ' + esc(x.date + ' ' + x.title)).join('<br>')}</div>` : '<div style="margin-top:8px;font-size:11.5px;color:#999">今日官网无符合口径的新增条目（已核验，未编造）。</div>'}`;
 })();
 
@@ -406,7 +407,7 @@ try {
     for (const a of archives) {
       const pdfName = a.file.replace(/\.html$/, '.pdf');
       const pdfOut = path.join(pdfDir, pdfName);
-      if (fs.existsSync(pdfOut)) continue; // 已存在跳过
+      if (fs.existsSync(pdfOut) && process.env.FORCE_PDF !== '1') continue; // 已存在跳过；FORCE_PDF=1 时全量重生成
       const html = fs.readFileSync(path.join(base, a.file), 'utf8');
       const tmp = path.join(base, '.__pdf_tmp.html');
       fs.writeFileSync(tmp, html, 'utf8'); // 模板已内置 @media print 样式
@@ -429,7 +430,9 @@ try {
 try {
   const { execFileSync } = require('child_process');
   const syncScript = path.join(base, 'sync_github.py');
-  if (process.env.GITHUB_ACTIONS) {
+  if (process.env.SKIP_SYNC === '1') {
+    console.log('SKIP_SYNC=1：本次跳过同步（批量回放或手工同步场景）');
+  } else if (process.env.GITHUB_ACTIONS) {
     console.log('检测到 GitHub Actions 环境：跳过 Contents API 同步，由工作流 git commit/push 统一发布');
   } else if (fs.existsSync(syncScript)) {
     console.log('正在同步到 GitHub Pages…');
