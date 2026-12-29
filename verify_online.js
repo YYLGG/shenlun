@@ -31,14 +31,15 @@ const localData = loadConsts('data.js', ['MATERIALS', 'AFFAIRS']);
 const localArchive = loadConsts('push_archive.js', ['PUSH_ARCHIVE']);
 const localPushFile = `今日推送_${today}.html`;
 const localPush = fs.readFileSync(path.join(base, localPushFile), 'utf8');
+const latestAffairDate = localData.AFFAIRS.map(a => a.date).sort().pop();
 const expected = {
   materials: localData.MATERIALS.length,
   affairs: localData.AFFAIRS.length,
-  latestAffairDate: localData.AFFAIRS.map(a => a.date).sort().pop(),
+  latestAffairDate,
   archiveCount: localArchive.PUSH_ARCHIVE.length,
   archiveTop: localArchive.PUSH_ARCHIVE[0] && localArchive.PUSH_ARCHIVE[0].date,
   pushSize: localPush.length,
-  pushSample: localData.AFFAIRS.filter(a => a.date === expected.latestAffairDate).map(a => a.title)[0] || ''
+  pushSample: localData.AFFAIRS.filter(a => a.date === latestAffairDate).map(a => a.title)[0] || ''
 };
 
 const token = (() => {
@@ -80,8 +81,9 @@ async function checkOnce(round) {
   const arc = await getText(`${SITE}/push_archive.js?v=${stamp}`);
   if (arc.status !== 200) fails.push(`线上 push_archive.js HTTP ${arc.status}`);
   else {
-    const remote = loadFromText(arc.text, 'PUSH_ARCHIVE');
-    if (!remote) fails.push('线上 push_archive.js 解析失败');
+    const parsed = loadFromText(arc.text, 'PUSH_ARCHIVE');
+    const remote = parsed && parsed.PUSH_ARCHIVE;
+    if (!Array.isArray(remote)) fails.push('线上 push_archive.js 解析失败');
     else {
       if (remote[0] && remote[0].date !== expected.archiveTop) fails.push(`线上归档首条 ${remote[0].date}，期望 ${expected.archiveTop}`);
       if (remote.length !== expected.archiveCount) fails.push(`线上归档 ${remote.length} 份，期望 ${expected.archiveCount} 份`);
