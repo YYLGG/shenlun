@@ -21,7 +21,7 @@ from datetime import datetime
 OWNER = "YYLGG"
 REPO = "shenlun"
 BRANCH = "main"
-SRC = "/workspace/juanguan-shenlun"
+SRC = os.path.dirname(os.path.abspath(__file__))
 TOKEN_SCRIPT = "/root/.codebuddy/skills/github-connector/scripts/get_token.sh"
 TOKEN_FILE = "/workspace/juanguan-private/github_token.txt"
 STATE_FILE = "/workspace/juanguan-private/sync_state.json"   # 记录已上传文件的本地哈希
@@ -29,8 +29,9 @@ API = f"https://api.github.com/repos/{OWNER}/{REPO}/contents"
 TREE_API = f"https://api.github.com/repos/{OWNER}/{REPO}/git/trees/{BRANCH}?recursive=1"
 
 CORE = ["index.html", "app.js", "style.css", "data.js", "push_archive.js",
-        "gen_daily.js", "update_policy.js", "build_offline.js", "sync_github.py", "sync_github.sh",
-        "verify_online.js", "入库日期.json"]
+        "gen_daily.js", "update_policy.js", "fetch_official.js", "verify_online.js",
+        "build_offline.js", "sync_github.py", "sync_github.sh",
+        "入库日期.json", "官网抓取台账.json", "官网抓取台账.js"]
 PUSH = [f for f in os.listdir(SRC) if f.startswith("今日推送_") and f.endswith(".html")]
 FILES = CORE + sorted(PUSH)
 MAX_WORKERS = 6
