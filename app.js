@@ -195,7 +195,7 @@ function pulseHtml() {
       <div class="pm"><span class="pm-n">${MATERIALS.length}</span><span class="pm-l">公文库总量</span></div>
     </div>
     <div class="pulse-srcs">${rows}</div>
-    ${latestAffair ? `<div class="pulse-note">最新时政：<b>${latestAffair.date} ${latestAffair.title}</b> · 每日 12:00 自动抓取中国政府网、北京市政府、退役军人事务部原文并核验上线。</div>` : ''}`;
+    ${latestAffair ? `<div class="pulse-note">最新时政：<b>${latestAffair.date} ${latestAffair.title}</b> · 每日 12:00 自动抓取中国政府网、中国人大网、北京市政府、退役军人事务部原文并核验上线。</div>` : ''}`;
 }
 function renderPulse() {
   const html = pulseHtml();
