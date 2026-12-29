@@ -126,7 +126,7 @@
         </div>
         <div class="nav-search-box">
           <span class="ns-ico">⌕</span>
-          <input type="text" id="globalSearch" placeholder="搜索本网页已发布的内容：栏目、热点词、政策文件、时政要闻…（如：新质生产力、APEC、就业）" autocomplete="off">
+          <input type="text" id="globalSearch" placeholder="搜索本网页已发布的内容：栏目、热点词、政策文件、时政要闻…（如：十五五、新质生产力、就业、双拥）" autocomplete="off">
           <button class="ns-clear" id="nsClear" title="清空">✕</button>
         </div>
         <div class="ns-web-tip" id="nsWebTip">全网搜索：输入关键词后按 <b>回车</b>，将在新标签页打开搜索引擎查询全网最新资讯。</div>
@@ -283,6 +283,10 @@
         <span>存档<b>每日自动累积</b>，打开当天推送即回到那一日的复习内容；金句与日课按日期轮换，可回顾任意历史日期。每份推送<b>无需单独保存</b>，点开链接即可阅读。</span>
       </div>
 
+      <div class="affairs-range" id="pushModeBar">
+        <button class="filter-btn active" data-pushmode="day">按日查看</button>
+        <button class="filter-btn" data-pushmode="week">按周汇总</button>
+      </div>
       <div class="result-meta" id="pushMeta"></div>
       <div class="push-archive-list" id="pushArchiveList"></div>
     </section>
@@ -322,7 +326,7 @@
 
       <div class="notice-bar">
         <span class="notice-ico">i</span>
-        <span>优先级规则：<b>中共中央/国务院（一级）</b> &gt; 中央部委（二级） &gt; 省级政府（三级） &gt; 权威媒体话题（参考）。每份材料附<b>核心要点、申论应用与答题语言转化卡</b>，并可直接跳转官方原文核验。</span>
+        <span>优先级规则：<b>中央级（中共中央/国务院及部委）</b> &gt; <b>省级（北京市委市政府及部门）</b>。每份材料附<b>核心要点、申论应用与答题语言转化卡</b>，可直接跳转官方原文核验；公示、名单、征求意见等事务性通知可一键隐藏。</span>
       </div>
 
       <!-- 领域标签 -->
@@ -336,10 +340,8 @@
         </div>
         <select id="levelFilter" aria-label="来源层级">
           <option value="all">全部层级</option>
-          <option value="1">中央（中共中央/国务院）</option>
-          <option value="2">中央部委</option>
-          <option value="3">省级政府</option>
-          <option value="4">权威媒体话题</option>
+          <option value="1">中央级（中共中央/国务院及部委）</option>
+          <option value="2">省级（北京市委市政府及部门）</option>
         </select>
         <select id="typeFilter" aria-label="公文类型">
           <option value="all">全部文种</option>
@@ -362,6 +364,10 @@
         <label class="sort-toggle">
           <input type="checkbox" id="prioritySort" checked>
           <span>按优先级排序</span>
+        </label>
+        <label class="sort-toggle">
+          <input type="checkbox" id="hideRoutine" checked>
+          <span>隐藏事务性通知</span>
         </label>
         <button class="text-btn" id="resetFilter" type="button">重置筛选 ↺</button>
       </div>
@@ -494,7 +500,7 @@
       <div class="page-head">
         <div>
           <h2 class="page-title">纲要 · 问答 日课</h2>
-          <p class="page-sub">《习近平新时代中国特色社会主义思想学习纲要（2023年版）》与《学习问答》按月循环、每天学一点。</p>
+          <p class="page-sub">《习近平新时代中国特色社会主义思想学习纲要（2023年版）》21 讲＋2026 时政专题拓展 10 讲，《学习问答》20 问＋时政拓展 11 问，按日轮换 31 课一轮、一个月内不重复。</p>
         </div>
         <div class="study-switch" id="studySwitch">
           <button class="sw-btn active" data-tab="outline">学习纲要 2023版</button>
@@ -616,7 +622,7 @@
           <li><b>学习进度打卡</b>：自动记录已学日课、已读材料与收藏金句，本机保存、形成闭环。</li>
           <li><b>军转特色专题</b>：退役军人保障法、安置条例、强军思想、双拥与国防，并每日抓取退役军人事务部「本部信息」中的最新安置、双拥、优抚动态。</li>
           <li><b>北京市情专题</b>：四个中心、十五五规划、接诉即办、七有五性、京津冀协同，并每日抓取北京市政府政策文件与要闻中的首都治理新动态。</li>
-          <li><b>纲要·问答日课</b>：《学习纲要（2023年版）》《学习问答》以月为单位循环，每天学一点，配套学习日历与理论—主题对照。</li>
+          <li><b>纲要·问答日课</b>：《学习纲要（2023年版）》《学习问答》原著 41 课＋2026 时政拓展 21 课，共 62 课按日轮换、31 天不重复，配套学习日历、转化框与理论—主题对照。</li>
         </ul>
 
         <h3>四、军转申论建议重点掌握的"四梁八柱"</h3>
