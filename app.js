@@ -18,6 +18,8 @@ const state = {
   selectedDay: new Date().getDate(),
   wordCat: '全部',
   affairsCat: 'all',
+  affairsRange: 'all',
+  dateFilter: 'all',
   themeSel: null,
   spiritSel: null
 };
@@ -42,8 +44,8 @@ function dateInfo() {
 
 /* ---------- 视图切换 ---------- */
 function switchView(view, record = true) {
-  // 校验视图合法性，非法则回退到导航中心
-  if (!document.getElementById('view-' + view)) view = 'nav';
+  // 校验视图合法性，已关闭栏目与非法视图统一回退到导航中心
+  if (view === 'skills' || view === 'express' || !document.getElementById('view-' + view)) view = 'nav';
   $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
   $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === view));
   // 返回上层面包屑：导航中心页隐藏，其余显示当前栏目名
@@ -73,6 +75,7 @@ function switchView(view, record = true) {
 /* ---------- 从地址栏恢复视图（支持刷新/返回/外链回来） ---------- */
 function viewFromHash() {
   const raw = (location.hash || '').replace(/^#\/?/, '');
+  if (raw === 'skills' || raw === 'express') return 'nav';
   return document.getElementById('view-' + raw) ? raw : 'nav';
 }
 function initHashNav() {
@@ -89,8 +92,10 @@ function initNav() {
   // 返回上层面包屑按钮
   const crumbBack = $('#crumbBack');
   if (crumbBack) crumbBack.addEventListener('click', () => switchView('nav'));
-  $$('[data-goto]').forEach(el => {
-    el.addEventListener('click', () => switchView(el.dataset.goto));
+  // 事件委托：支持动态渲染的跳转入口
+  document.addEventListener('click', e => {
+    const target = e.target.closest && e.target.closest('[data-goto]');
+    if (target) switchView(target.dataset.goto);
   });
   // 移动端菜单：打开抽屉并锁定背景滚动
   const openNav = () => {
@@ -147,6 +152,63 @@ function initHome() {
   $('#homeQADesc').textContent = QA_DAYS[qi].badge + ' · ' + QA_DAYS[qi].points[0];
 
   renderFiveOverview();
+  renderPulse();
+  renderHomeSpecialDuo();
+  renderHomeQuickPush();
+}
+
+/* ---------- 每日官网抓取态势（真实台账，非估算） ---------- */
+function pulseHtml() {
+  const L = (typeof FETCH_LEDGER !== 'undefined') ? FETCH_LEDGER : null;
+  if (!L) return '<div style="font-size:13px;color:#888">暂无官网抓取台账，请检查每日抓取脚本是否执行。</div>';
+  const ok = (L.sources || []).filter(s => s.ok).length;
+  const add = L.added || { affairs: [], mil: [], bj: [] };
+  const latestAffair = AFFAIRS.slice().sort((a, b) => b.date.localeCompare(a.date))[0];
+  const rows = (L.sources || []).map(s =>
+    `<span class="pulse-src ${s.ok ? 'ok' : 'bad'}">${s.name}<b>${s.ok ? '近7日 ' + s.recent + ' 条' : '失败'}</b></span>`).join('');
+  return `
+    <div class="pulse-hd">
+      <div><span class="pulse-dot"></span><b>每日官网抓取与更新态势</b><span class="pulse-time">${L.fetchedAt || L.date}（北京时间）</span></div>
+      <span class="pulse-badge">${ok}/${(L.sources || []).length} 官方源实测成功</span>
+    </div>
+    <div class="pulse-metrics">
+      <div class="pm"><span class="pm-n">${add.affairs.length}</span><span class="pm-l">今日新增时政</span></div>
+      <div class="pm"><span class="pm-n">${(L.policyCandidates || []).length}</span><span class="pm-l">政策核实候选</span></div>
+      <div class="pm"><span class="pm-n">${add.mil.length}</span><span class="pm-l">军转专题增量</span></div>
+      <div class="pm"><span class="pm-n">${add.bj.length}</span><span class="pm-l">北京市情增量</span></div>
+      <div class="pm"><span class="pm-n">${AFFAIRS.length}</span><span class="pm-l">时政库总量</span></div>
+      <div class="pm"><span class="pm-n">${MATERIALS.length}</span><span class="pm-l">公文库总量</span></div>
+    </div>
+    <div class="pulse-srcs">${rows}</div>
+    ${latestAffair ? `<div class="pulse-note">最新时政：<b>${latestAffair.date} ${latestAffair.title}</b> · 每日 12:00 自动抓取中国政府网、北京市政府、退役军人事务部原文并核验上线。</div>` : ''}`;
+}
+function renderPulse() {
+  const html = pulseHtml();
+  ['#navPulse', '#homePulse'].forEach(sel => { const el = $(sel); if (el) el.innerHTML = html; });
+}
+
+function renderHomeSpecialDuo() {
+  const el = $('#homeSpecialDuo');
+  if (!el) return;
+  const mil = (MIL_DATA || []).slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 2);
+  const bj = (BJ_DATA || []).slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 2);
+  const card = (x, kind, view) => `
+    <div class="duo-card ${kind}" data-goto="${view}">
+      <div class="duo-meta"><span>${x.tag}</span><span>${x.date}</span></div>
+      <div class="duo-title">${x.title}</div>
+      <div class="duo-use">${x.link && x.link.label ? x.link.label + ' · ' : ''}点击查看专题全文 →</div>
+    </div>`;
+  el.innerHTML = `<div class="duo-col"><div class="duo-hd">军转特色专题 <a class="text-btn" data-goto="mil">全部 ${MIL_DATA.length} 条 →</a></div>${mil.map(x => card(x, 'mil', 'mil')).join('')}</div>` +
+    `<div class="duo-col"><div class="duo-hd">北京市情专题 <a class="text-btn" data-goto="bj">全部 ${BJ_DATA.length} 条 →</a></div>${bj.map(x => card(x, 'bj', 'bj')).join('')}</div>`;
+}
+
+function renderHomeQuickPush() {
+  const el = $('#homeQuickPush');
+  if (!el || typeof PUSH_ARCHIVE === 'undefined') return;
+  el.innerHTML = PUSH_ARCHIVE.slice(0, 7).map(p => `
+    <a class="qp-item" href="${encodeURIComponent(p.file)}" target="_blank" rel="noopener">
+      <span class="qp-date">${p.m}月${p.d}日</span><span class="qp-label">${p.label}</span><span class="qp-arrow">阅读 →</span>
+    </a>`).join('');
 }
 
 function renderQuote(idx, textSel, srcSel, useSel) {
@@ -192,6 +254,13 @@ function initAffairs() {
     btn.addEventListener('click', () => { state.affairsCat = c.key; initAffairs(); });
     container.appendChild(btn);
   });
+  $$('#affairsRange .filter-btn').forEach(btn => {
+    btn.onclick = () => {
+      state.affairsRange = btn.dataset.range;
+      $$('#affairsRange .filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderAffairs();
+    };
+  });
   renderAffairs();
   renderHomeAffairs();
 }
@@ -199,7 +268,12 @@ function initAffairs() {
 function renderAffairs() {
   let list = AFFAIRS.slice().sort((a, b) => b.date.localeCompare(a.date));
   if (state.affairsCat !== 'all') list = list.filter(a => a.cat === state.affairsCat);
-  $('#affairsMeta').textContent = `共 ${list.length} 条${state.affairsCat === 'all' ? '' : ' · ' + AFFAIRS_CAT_NAME[state.affairsCat]}`;
+  if (state.affairsRange !== 'all') {
+    const cutoff = new Date(Date.now() - Number(state.affairsRange) * 86400000).toISOString().slice(0, 10);
+    list = list.filter(a => a.date >= cutoff);
+  }
+  $('#affairsMeta').textContent = `共 ${list.length} 条${state.affairsCat === 'all' ? '' : ' · ' + AFFAIRS_CAT_NAME[state.affairsCat]}` +
+    (state.affairsRange === 'all' ? '' : ` · 近 ${state.affairsRange} 日`);
   const container = $('#affairsList');
   container.innerHTML = '';
   list.forEach(a => {
@@ -248,8 +322,16 @@ function initLibrary() {
   // 筛选
   $('#levelFilter').addEventListener('change', e => { state.level = e.target.value; renderMaterials(); });
   $('#typeFilter').addEventListener('change', e => { state.type = e.target.value; renderMaterials(); });
+  $('#dateFilter').addEventListener('change', e => { state.dateFilter = e.target.value; renderMaterials(); });
   $('#searchInput').addEventListener('input', e => { state.keyword = e.target.value.trim(); renderMaterials(); });
   $('#prioritySort').addEventListener('change', e => { state.prioritySort = e.target.checked; renderMaterials(); });
+  $('#resetFilter').addEventListener('click', () => {
+    state.domain = 'all'; state.level = 'all'; state.type = 'all'; state.dateFilter = 'all';
+    state.keyword = ''; state.prioritySort = true;
+    $('#levelFilter').value = 'all'; $('#typeFilter').value = 'all'; $('#dateFilter').value = 'all';
+    $('#searchInput').value = ''; $('#prioritySort').checked = true;
+    renderDomainTabs(); renderMaterials();
+  });
   renderMaterials();
 }
 
@@ -284,7 +366,12 @@ function renderMaterials() {
     list.sort((a, b) => b.date.localeCompare(a.date));
   }
 
-  $('#resultMeta').textContent = `共 ${list.length} 份材料` +
+  if (state.dateFilter !== 'all') {
+    const cutoff = new Date(Date.now() - Number(state.dateFilter) * 86400000).toISOString().slice(0, 10);
+    list = list.filter(m => m.date >= cutoff);
+  }
+
+  $('#resultMeta').textContent = `共 ${list.length} 份材料 · 含答题语言转化卡 ${list.filter(m => m.card).length} 份` +
     (state.prioritySort ? ' · 已按来源优先级排序（上级在先）' : ' · 按发布时间排序');
 
   const container = $('#materialList');
@@ -438,6 +525,7 @@ function initStudy() {
   });
 
   renderStudy();
+  renderStudyMap();
 }
 
 function daysInMonth(y, m) { return new Date(y, m, 0).getDate(); }
@@ -457,6 +545,8 @@ function renderStudy() {
     <div class="study-points-head">要点速记</div>
     <ul>${item.points.map(p => `<li>${p}</li>`).join('')}</ul>`;
 
+  renderStudyLinkBox(item, idx);
+
   // 标记已学（按 tab + 课程序号存唯一 id）
   const doneKey = (state.studyTab === 'outline' ? 'o-' : 'q-') + idx;
   const doneBtn = $('#studyDoneBtn');
@@ -471,6 +561,64 @@ function renderStudy() {
   }
 
   renderCalendar(di, days);
+}
+
+/* 理论学习 → 申论主题转化提示 */
+const THEME_KW = {
+  innov: /创新|科技|新质生产力|人工智能|数字|自立自强/,
+  economy: /经济|高质量|发展|产业|就业|市场|分配/,
+  people: /人民|群众|民生|共同富裕|获得感|急难愁盼/,
+  reform: /改革|开放|制度|治理|效能/,
+  party: /党|政治|全面从严治党|领导|初心|使命/,
+  edu: /教育|人才|文化|科学|素质/,
+  eco: /生态|绿色|美丽|低碳|环境/,
+  safe: /安全|国防|风险|稳定|底线/
+};
+function renderStudyLinkBox(item, idx) {
+  const box = $('#studyLinkBox');
+  if (!box) return;
+  const text = item.badge + item.title + item.body + item.points.join(' ');
+  const matched = THEMES.filter(t => (THEME_KW[t.key] || /.^/.test('')).test(text));
+  const useThemes = matched.length ? matched : THEMES.slice(0, 2);
+  const relatedDocs = MATERIALS.filter(m => {
+    const tags = (MATERIAL_TAGS && MATERIAL_TAGS[m.id]) || { themes: [] };
+    return useThemes.some(t => tags.themes.includes(t.key));
+  }).length;
+  box.innerHTML = `
+    <div class="slb-h">理论学习 → 申论作答转化</div>
+    <div class="slb-chips">${useThemes.map(t => `<span style="border-color:${t.color};color:${t.color}">${t.name}</span>`).join('')}</div>
+    <div class="slb-tip">可引用角度：以本课「${(item.points[0] || item.title).slice(0, 42)}${(item.points[0] || item.title).length > 42 ? '…' : ''}」作为理论依据，搭配材料库中 ${relatedDocs} 份同主题公文与「时政要闻速览」最新条目，构成<b>理论定性 + 政策依据 + 现实案例</b>的论证链。</div>`;
+}
+
+/* 理论学习体系总览：章节地图、主题对照、三步学习法 */
+function renderStudyMap() {
+  const el = $('#studyMap');
+  if (!el) return;
+  const studied = new Set(progress.studied || []);
+  const doneOutline = OUTLINE_DAYS.filter((_, i) => studied.has('o-' + i)).length;
+  const doneQa = QA_DAYS.filter((_, i) => studied.has('q-' + i)).length;
+  const chapters = [...new Set(OUTLINE_DAYS.map(x => x.badge))];
+  const qaParts = [...new Set(QA_DAYS.map(x => x.badge))];
+  const themeRows = THEMES.map(t => {
+    const n = MATERIALS.filter(m => ((MATERIAL_TAGS && MATERIAL_TAGS[m.id]) || {}).themes?.includes(t.key)).length;
+    const sample = OUTLINE_DAYS.find(o => (THEME_KW[t.key] || /.^/.test('')).test(o.badge + o.title + o.body + o.points.join('')));
+    return `<tr><td><span class="map-dot" style="background:${t.color}"></span><b>${t.name}</b></td><td>${n} 份公文</td><td>${sample ? sample.badge + ' · ' + sample.title : '结合时政与热点词积累'}</td></tr>`;
+  }).join('');
+  el.innerHTML = `
+    <div class="panel-head"><h3>理论学习体系与申论应用对照</h3></div>
+    <div class="map-metrics">
+      <div><b>${OUTLINE_DAYS.length}</b><span>纲要日课（已学 ${doneOutline}）</span></div>
+      <div><b>${QA_DAYS.length}</b><span>学习问答（已学 ${doneQa}）</span></div>
+      <div><b>${chapters.length}</b><span>纲要章节覆盖</span></div>
+      <div><b>${QUOTES.length}</b><span>配套金句储备</span></div>
+    </div>
+    <div class="map-cols">
+      <div><div class="map-h">《学习纲要（2023年版）》章节地图</div><div class="map-tags">${chapters.map(c => `<span>${c}</span>`).join('')}</div></div>
+      <div><div class="map-h">《学习问答》专题地图</div><div class="map-tags">${qaParts.map(c => `<span>${c}</span>`).join('')}</div></div>
+    </div>
+    <div class="map-h" style="margin-top:14px">理论主题 ⇄ 公文与日课对照</div>
+    <table class="map-table"><thead><tr><th>申论主题</th><th>材料支撑</th><th>对应理论日课（示例）</th></tr></thead><tbody>${themeRows}</tbody></table>
+    <div class="map-method"><b>三步内化法：</b>① 读本课要点，划出理论定性词；② 对照上表调取同主题公文与最新时政；③ 转化为「理论依据 → 政策落点 → 首都/军转实践」的作答句。</div>`;
 }
 
 function renderCalendar(di, days) {
@@ -701,9 +849,7 @@ const NAV_GROUPS = [
   ]},
   { el: '#navGroup4', items: [
     { view: 'mil', name: '军转特色专题', icon: '✦', color: '#9c1c1c', count: MIL_DATA.length + ' 条', desc: '退役军人保障、强军思想、双拥与国防，普通公考资料中没有的加分点。' },
-    { view: 'bj', name: '北京市情专题', icon: '▣', color: '#2c5d8f', count: BJ_DATA.length + ' 条', desc: '四个中心、十五五规划、接诉即办、七有五性、京津冀协同。' },
-    { view: 'skills', name: '申论技法与真题', icon: '✎', color: '#b8912f', count: SKILLS_DATA.length + ' 讲', desc: '五大题型答题框架、真题特点与范文研读，从素材到分数的桥。' },
-    { view: 'express', name: '规范表达句式库', icon: '❞', color: '#8e44ad', count: EXPRESS_DATA.length + ' 类', desc: '开头/过渡/对策/结尾句式、口语转公文，军转与北京专属表达。' }
+    { view: 'bj', name: '北京市情专题', icon: '▣', color: '#2c5d8f', count: BJ_DATA.length + ' 条', desc: '四个中心、十五五规划、接诉即办、七有五性、京津冀协同与首都最新动态。' }
   ]},
   { el: '#navGroup3', items: [
     { view: 'study', name: '纲要·问答日课', icon: '◷', color: '#3a7d55', count: (OUTLINE_DAYS.length + QA_DAYS.length) + ' 课', desc: '《学习纲要2023版》与《学习问答》按月循环，每天学一点。' },
@@ -714,8 +860,8 @@ const NAV_GROUPS = [
 const VIEW_NAME = {
   home: '今日概览', nav: '导航中心', push: '每日推送存档', affairs: '时政要闻', library: '材料库',
   topics: '主题分类', stats: '统计看板', timeline: '政策时间轴', hotwords: '热点词',
-  quotes: '金句', mil: '军转特色', bj: '北京市情', skills: '申论技法',
-  express: '规范表达', progress: '学习进度', study: '理论日课', about: '使用说明'
+  quotes: '金句', mil: '军转特色', bj: '北京市情',
+  progress: '学习进度', study: '理论日课', about: '使用说明'
 };
 
 function initNavCenter() {
@@ -837,6 +983,7 @@ function initNavCenter() {
     }
   });
   clearBtn.addEventListener('click', () => { input.value = ''; doSearch(); input.focus(); });
+  renderPulse();
 }
 
 /* ---------- 每日推送存档 ---------- */
@@ -937,61 +1084,17 @@ function renderSpecialList(container, items, isBJ) {
       <a class="sc-link" href="${x.link.url}" target="_blank" rel="noopener">${x.link.label} ↗</a>
     </div>`).join('');
 }
-/* ---------- 栏目限时提示（到 2026-11-20 24点自动消失） ---------- */
-const PAGE_NOTICE = {
-  start: '2026-11-19',
-  end: '2026-11-20',
-  mil: '🆕 更新提示：<b>军转特色专题</b>已新增"北京军转考核考情"系列内容（统考笔试 · 直通安置 · 双选与面试 · 历年名额岗位 · 各区成绩公示，共5条，含官方公告原文链接），下拉即可查看。本提示展示2天。',
-  skills: '⏸ 更新提示：<b>申论技法与真题</b>栏目暂停更新（现有7讲内容可正常学习），恢复时间另行通知。本提示展示2天。'
-};
-function pageNoticeHtml(key) {
-  if (!PAGE_NOTICE[key]) return '';
-  const d = dateInfo();
-  const ymd = `${d.y}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}`;
-  return (ymd >= PAGE_NOTICE.start && ymd <= PAGE_NOTICE.end)
-    ? `<div class="notice-bar" style="margin-bottom:14px"><span>${PAGE_NOTICE[key]}</span></div>` : '';
-}
 function initMil() {
   renderSpecialList('#milList', MIL_DATA, false);
   const box = $('#milList');
   if (!box) return;
-  box.insertAdjacentHTML('beforebegin', pageNoticeHtml('mil'));
-  // V1.0：军旅经历→申论案例转化示例（独立于暂停更新的考题模块）
+  // 军旅经历→申论案例转化示例
   if (typeof MIL_CASES !== 'undefined') {
     box.insertAdjacentHTML('beforeend', '<div class="panel mt" style="border-left:4px solid #9c1c1c"><div style="font-size:15px;font-weight:700;color:#7d1414;margin-bottom:4px">军旅经历 · 申论转化示例</div><div style="font-size:12px;color:#888;margin-bottom:12px">把部队真实经历转化为阅卷认可的论证语言：场景 → 转化角度 → 可用分论点 → 示范句。</div>' +
       MIL_CASES.map(c => '<div class="special-card" style="margin-bottom:10px"><div class="sc-title">' + c.scene + '</div><div class="mc-points executive">· 转化角度：' + c.transfer + '<br>· 可用分论点：' + c.thesis + '<br>· 示范句：' + c.demo + '</div><div class="sc-use"><b>适用主题：</b>' + c.tags + '</div></div>').join('') + '</div>');
   }
 }
 function initBj() { renderSpecialList('#bjList', BJ_DATA, true); }
-
-/* ---------- 申论技法 ---------- */
-function initSkills() {
-  const box = $('#skillsList');
-  if (!box) return;
-  box.insertAdjacentHTML('beforebegin', pageNoticeHtml('skills'));
-  box.className = 'panel mt';
-  box.innerHTML = SKILLS_DATA.map(s => `
-    <div class="skill-card">
-      <div class="sk-head"><span class="sk-type">${s.type}</span><span class="sk-title">${s.title}</span></div>
-      <div class="sk-desc">${s.desc}</div>
-      <div class="sk-steps">${s.framework.map((f, i) => `<div class="sk-step"><span class="n">${i + 1}</span><div><b>${f.step}：</b>${f.detail}</div></div>`).join('')}</div>
-      <div class="sk-template"><b>参考句式：</b>${s.template}</div>
-      <div class="sk-tips"><b>提分提示</b><ul>${s.tips.map(t => `<li>${t}</li>`).join('')}</ul></div>
-    </div>`).join('');
-}
-
-/* ---------- 规范表达 ---------- */
-function initExpress() {
-  const box = $('#expressList');
-  if (!box) return;
-  box.className = 'panel mt';
-  box.innerHTML = EXPRESS_DATA.map(e => `
-    <div class="expr-card">
-      <div class="ex-head"><span class="ex-scene">${e.scene}</span><span class="ex-title">${e.title}</span></div>
-      <div class="ex-rows">${e.items.map(it => `<div class="ex-row"><span class="lb">${it.label}</span><span class="tx">${it.text}</span></div>`).join('')}</div>
-      <div class="ex-note">${e.note}</div>
-    </div>`).join('');
-}
 
 /* ---------- 政策时间轴 ---------- */
 function initTimeline() {
@@ -1070,8 +1173,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initTimeline();
   initMil();
   initBj();
-  initSkills();
-  initExpress();
   initProgress();
   initHotwords();
   initQuotes();
@@ -1086,43 +1187,6 @@ document.addEventListener('DOMContentLoaded', () => {
       el.textContent = n;
     } catch (e) { el.textContent = '—'; }
   })();
-  // 进页弹出更新提示对话框：7秒自动关闭或手动关闭（仅提示期内显示）
-  initNoticeModal();
   // 最后按地址栏恢复视图（刷新/从原文链接返回时停留在原栏目）
   initHashNav();
 });
-
-/* ---------- 进页弹出对话框（更新提示，7秒自动关闭/手动关闭） ---------- */
-function initNoticeModal() {
-  if (!pageNoticeHtml('mil')) return; // 不在提示期内则不弹
-  const overlay = document.createElement('div');
-  overlay.id = 'noticeModalOverlay';
-  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px';
-  const content = [PAGE_NOTICE.mil, PAGE_NOTICE.skills].filter(Boolean).map(t => `<div style="font-size:13.5px;line-height:1.9;color:#4a3a20;background:#fbf4e6;border:1px solid #ead9b4;border-radius:10px;padding:14px 16px;margin-top:10px"><span>${t}</span></div>`).join('');
-  overlay.innerHTML = `
-    <div id="noticeModalBox" style="max-width:460px;width:100%;background:#fff;border-radius:14px;padding:22px 22px 18px;box-shadow:0 12px 40px rgba(0,0,0,.25);position:relative">
-      <div style="font-size:16px;font-weight:700;color:#9c1c1c">📢 更新提示</div>
-      ${content}
-      <div style="margin-top:16px;display:flex;align-items:center;justify-content:space-between">
-        <span id="noticeCountdown" style="font-size:12px;color:#999">7 秒后自动关闭</span>
-        <button id="noticeModalClose" style="background:#9c1c1c;color:#fff;border:none;border-radius:20px;padding:8px 26px;font-size:13px;font-weight:700;cursor:pointer">我知道了</button>
-      </div>
-    </div>`;
-  document.body.appendChild(overlay);
-  let left = 7;
-  const timer = setInterval(() => {
-    left -= 1;
-    const cd = document.getElementById('noticeCountdown');
-    if (!cd) { clearInterval(timer); return; }
-    if (left <= 0) { clearInterval(timer); closeNoticeModal(); }
-    else cd.textContent = left + ' 秒后自动关闭';
-  }, 1000);
-  function closeNoticeModal() {
-    clearInterval(timer);
-    const el = document.getElementById('noticeModalOverlay');
-    if (el) el.remove();
-  }
-  overlay.__closeNotice = closeNoticeModal;
-  document.getElementById('noticeModalClose').addEventListener('click', closeNoticeModal);
-  overlay.addEventListener('click', e => { if (e.target === overlay) closeNoticeModal(); });
-}
