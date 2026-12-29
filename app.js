@@ -169,7 +169,7 @@ function pulseHtml() {
   const ok = (L.sources || []).filter(s => s.ok).length;
   const failed = (L.sources || []).filter(s => !s.ok);
   const add = L.added || { affairs: [], mil: [], bj: [] };
-  const latestAffair = AFFAIRS.slice().sort((a, b) => b.date.localeCompare(a.date))[0];
+  const latestAffair = AFFAIRS.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))[0];
   const rows = (L.sources || []).map(s =>
     `<span class="pulse-src ${s.ok ? 'ok' : 'bad'}">${s.name}<b>${s.ok ? '近7日 ' + s.recent + ' 条' : '抓取失败：' + (s.error || '未知原因')}</b></span>`).join('');
   return `
@@ -197,8 +197,8 @@ function renderPulse() {
 function renderHomeSpecialDuo() {
   const el = $('#homeSpecialDuo');
   if (!el) return;
-  const mil = (MIL_DATA || []).slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 2);
-  const bj = (BJ_DATA || []).slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 2);
+  const mil = (MIL_DATA || []).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0, 2);
+  const bj = (BJ_DATA || []).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0, 2);
   const card = (x, kind, view) => `
     <div class="duo-card ${kind}" data-goto="${view}">
       <div class="duo-meta"><span>${x.tag}</span><span>${x.date}</span></div>
@@ -273,7 +273,7 @@ function initAffairs() {
 }
 
 function renderAffairs() {
-  let list = AFFAIRS.slice().sort((a, b) => b.date.localeCompare(a.date));
+  let list = AFFAIRS.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
   if (state.affairsCat !== 'all') list = list.filter(a => a.cat === state.affairsCat);
   if (state.affairsRange !== 'all') {
     const cutoff = new Date(Date.now() - Number(state.affairsRange) * 86400000).toISOString().slice(0, 10);
@@ -309,7 +309,7 @@ function renderHomeAffairs() {
   const container = $('#homeAffairs');
   if (!container) return;
   container.innerHTML = '';
-  const list = AFFAIRS.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+  const list = AFFAIRS.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0, 5);
   list.forEach(a => {
     const el = document.createElement('div');
     el.className = 'am-item';
@@ -376,9 +376,9 @@ function renderMaterials() {
   });
 
   if (state.prioritySort) {
-    list.sort((a, b) => (isRoutineDoc(a) - isRoutineDoc(b)) || a.level - b.level || b.date.localeCompare(a.date));
+    list.sort((a, b) => (isRoutineDoc(a) - isRoutineDoc(b)) || a.level - b.level || String(b.date || '').localeCompare(String(a.date || '')));
   } else {
-    list.sort((a, b) => (isRoutineDoc(a) - isRoutineDoc(b)) || b.date.localeCompare(a.date));
+    list.sort((a, b) => (isRoutineDoc(a) - isRoutineDoc(b)) || String(b.date || '').localeCompare(String(a.date || '')));
   }
 
   if (state.dateFilter !== 'all') {
@@ -729,7 +729,7 @@ function renderTopicSelection() {
   $('#topicDetailTitle').textContent = `${obj.name} · 关联内容`;
   const field = isTheme ? 'themes' : 'spirits';
   const docs = MATERIALS.filter(m => (MATERIAL_TAGS[m.id]?.[field] || []).includes(key));
-  const affs = AFFAIRS.filter(a => (AFFAIR_TAGS[a.id]?.[field] || []).includes(key)).sort((a,b)=>b.date.localeCompare(a.date));
+  const affs = AFFAIRS.filter(a => (AFFAIR_TAGS[a.id]?.[field] || []).includes(key)).sort((a,b)=>String(b.date || '').localeCompare(String(a.date || '')));
   let html = '';
   affs.forEach(a => {
     html += `<div class="td-item"><span class="td-kind">时政·${AFFAIRS_CAT_NAME_T[catOfA(a)] || ''}</span><span class="td-title">${a.title}</span><span class="td-date">${a.date}</span><a href="${a.link.url}" target="_blank" rel="noopener">原文↗</a></div>`;
@@ -1143,7 +1143,7 @@ function initMil() {
     { name: '北京军转安置考情', desc: '统考笔试、直通安置、双选面试、名额岗位与成绩公示', match: t => /考情|双选面试|名额岗位|成绩公示/.test(t) },
     { name: '军转要闻与国防建设', desc: '官网每日抓取的军转动态、国防现代化与安全主题', match: () => true }
   ];
-  const sorted = (MIL_DATA || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+  const sorted = (MIL_DATA || []).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
   const used = new Set();
   box.innerHTML = groups.map(g => {
     const arr = sorted.filter(x => !used.has(x.id) && g.match(x.tag || ''));
@@ -1162,7 +1162,7 @@ function initBj() {
   const di = (typeof dateInfo === 'function') ? dateInfo() : { y: new Date().getFullYear(), m: new Date().getMonth() + 1 };
   const monthPrefix = `${di.y}-${String(di.m).padStart(2, '0')}`;
   const latest = MATERIALS.filter(m => m.level === 2 && (/北京/.test(m.title + m.org) || /北京/.test(m.link && m.link.label || '')) && m.date.startsWith(monthPrefix))
-    .sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0, 8);
   box.insertAdjacentHTML('beforebegin', `<div class="panel" style="margin-top:14px;border-left:4px solid #2c5d8f"><div style="font-size:15px;font-weight:700;color:#2c5d8f;margin-bottom:4px">本月北京新政策 · 与材料库实时联动</div><div style="font-size:12px;color:#888;margin-bottom:10px">${di.y}年${di.m}月已入库的北京市级公文，可直接作为本地化论据与政策依据。</div>${latest.length ? latest.map(m => `<div class="duo-card bj" style="margin-bottom:8px;cursor:default"><div class="duo-meta"><span>${m.type}</span><span>${m.date}</span></div><div class="duo-title">${m.title}</div><a class="sc-link" href="${m.link.url}" target="_blank" rel="noopener">${m.link.label} ↗</a></div>`).join('') : '<div style="font-size:12px;color:#888">本月暂无新入库北京市级公文。</div>'}</div>`);
 }
 
@@ -1174,7 +1174,7 @@ function initTimeline() {
   const items = [];
   // 政策时间轴只收录公文；时政内容见「时政要闻速览」栏目
   MATERIALS.forEach(m => items.push({ date: m.date, kind: '公文', title: m.title, org: m.org, url: m.link && m.link.url, cls: '' }));
-  items.sort((a, b) => b.date.localeCompare(a.date));
+  items.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
   box.innerHTML = `<div class="timeline-wrap">${items.map(it => `
     <div class="tl-item ${it.cls}">
       <div class="tl-meta"><span class="tl-kind">${it.kind}</span><span class="tl-date">${it.date}</span><span class="tl-org">${it.org}</span></div>
