@@ -202,6 +202,7 @@ async function main() {
     return sandbox;
   };
   const data = load(['MATERIALS', 'AFFAIRS', 'AFFAIR_TAGS', 'MIL_DATA', 'BJ_DATA']);
+  const maxNum = (list, prefix) => list.reduce((m, x) => Math.max(m, Number(String(x.id || '').replace(prefix, '')) || 0), 0);
   const normTitle = t => String(t || '').replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g, '').toLowerCase();
   const mainNorm = t => normTitle(String(t || '').split(/[——:：|]/)[0].replace(/^新华述评《|《|》$/g, ''));
   const isDupTitle = (title, set) => {
@@ -315,7 +316,7 @@ async function main() {
     if (milAdd >= 2) break;
     const pts = await getExcerpt(c.url);
     if (!pts.length) continue;
-    milEntries.push(`  {\n    id: 'mil${String(data.MIL_DATA.length + milAdd + 1).padStart(2, '0')}', level: '部委动态', tag: '军转要闻', date: '${c.date}',\n    title: ${lit(c.title)},\n    points: [${pts.map(lit).join(', ')}],\n    use: ${lit('可用于退役军人保障、移交安置、双拥与国防动员主题，体现军转工作最新部署；要点摘自官方原文，引用请以原文为准。')},\n    link: { url: ${lit(c.url)}, label: '退役军人事务部·原文' }\n  }`);
+    milEntries.push(`  {\n    id: 'mil${String(maxNum(data.MIL_DATA, 'mil') + milAdd + 1).padStart(2, '0')}', level: '部委动态', tag: '军转要闻', date: '${c.date}',\n    title: ${lit(c.title)},\n    points: [${pts.map(lit).join(', ')}],\n    use: ${lit('可用于退役军人保障、移交安置、双拥与国防动员主题，体现军转工作最新部署；要点摘自官方原文，引用请以原文为准。')},\n    link: { url: ${lit(c.url)}, label: '退役军人事务部·原文' }\n  }`);
     ledger.added.mil.push({ date: c.date, title: c.title, url: c.url });
     milAdd++;
   }
@@ -324,7 +325,7 @@ async function main() {
   const bjCands = items.filter(x =>
     (x.sourceId === 'bj_policy' || x.sourceId === 'bj_news') && x.date >= daysAgo(7) &&
     !isDupTitle(x.title, existingBj) && !NEWS_NOISE.test(x.title) && BJ_KW.test(x.title) &&
-    !DISTRICT.test(x.title) && !/公示|申报|名录|技术等级|运动员|遴选|认定|复核|制氧机|工伤|项目指南|揭榜|征集|档案|储备|服务机构|需求清单|采购|招标/.test(x.title)
+    !DISTRICT.test(x.title) && !/公示|申报|名录|技术等级|运动员|遴选|认定|复核|制氧机|工伤|项目指南|揭榜|征集|档案|储备|服务机构|需求清单|采购|招标|名单|奖励/.test(x.title)
   ).slice(0, 6);
   let bjAdd = 0;
   const bjEntries = [];
@@ -332,7 +333,7 @@ async function main() {
     if (bjAdd >= 2) break;
     const pts = await getExcerpt(c.url);
     if (!pts.length) continue;
-    bjEntries.push(`  {\n    id: 'bj${String(data.BJ_DATA.length + bjAdd + 1).padStart(2, '0')}', level: '首都动态', tag: '北京市情', date: '${c.date}',\n    title: ${lit(c.title)},\n    points: [${pts.map(lit).join(', ')}],\n    use: ${lit('可用于首都"四个中心"建设、超大城市治理、京津冀协同与民生保障等北京特色主题，作为本地最新政策与实践论据；引用请以官方原文为准。')},\n    link: { url: ${lit(c.url)}, label: '北京市政府·原文' }\n  }`);
+    bjEntries.push(`  {\n    id: 'bj${String(maxNum(data.BJ_DATA, 'bj') + bjAdd + 1).padStart(2, '0')}', level: '首都动态', tag: '北京市情', date: '${c.date}',\n    title: ${lit(c.title)},\n    points: [${pts.map(lit).join(', ')}],\n    use: ${lit('可用于首都"四个中心"建设、超大城市治理、京津冀协同与民生保障等北京特色主题，作为本地最新政策与实践论据；引用请以官方原文为准。')},\n    link: { url: ${lit(c.url)}, label: '北京市政府·原文' }\n  }`);
     ledger.added.bj.push({ date: c.date, title: c.title, url: c.url });
     bjAdd++;
   }
