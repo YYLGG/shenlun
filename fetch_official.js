@@ -156,9 +156,13 @@ function splitPoints(text) {
 
 function makeId(existing, prefix, n = 2) {
   const used = new Set(existing);
-  let i = 1;
-  while (used.has(prefix + String(i).padStart(2, '0'))) i++;
-  return prefix + String(i).padStart(2, '0');
+  let max = 0;
+  for (const id of used) {
+    if (typeof id !== 'string' || !id.startsWith(prefix)) continue;
+    const num = Number(id.slice(prefix.length));
+    if (Number.isInteger(num) && num > max) max = num;
+  }
+  return prefix + String(max + 1).padStart(n, '0');
 }
 function insertBeforeClose(src, decl, addition) {
   const start = src.indexOf('const ' + decl);
@@ -166,7 +170,7 @@ function insertBeforeClose(src, decl, addition) {
   const closeIdx = src.indexOf(decl.includes('{') ? '\n};' : '\n];', start);
   if (closeIdx < 0) throw new Error('找不到区块结束 ' + decl);
   const prev = src.slice(0, closeIdx).trimEnd();
-  return prev + ',\n' + addition + src.slice(closeIdx);
+  return prev + (prev.endsWith(',') ? '\n' : ',\n') + addition + src.slice(closeIdx);
 }
 function lit(v) { return JSON.stringify(String(v)); }
 
@@ -198,10 +202,24 @@ async function main() {
     return sandbox;
   };
   const data = load(['MATERIALS', 'AFFAIRS', 'AFFAIR_TAGS', 'MIL_DATA', 'BJ_DATA']);
-  const existingAffairs = new Set(data.AFFAIRS.map(a => a.title));
-  const existingMil = new Set(data.MIL_DATA.map(a => a.title));
-  const existingBj = new Set(data.BJ_DATA.map(a => a.title));
-  const existingMaterials = new Set(data.MATERIALS.map(m => m.title));
+  const normTitle = t => String(t || '').replace(/[^\u4e00-\u9fa9a-zA-Z0-9]/g, '').toLowerCase();
+  const mainNorm = t => normTitle(String(t || '').split(/[——:：|]/)[0].replace(/^新华述评《|《|》$/g, ''));
+  const isDupTitle = (title, set) => {
+    const n = normTitle(title);
+    const mn = mainNorm(title);
+    if (!n) return false;
+    if (mn.length >= 10 && set.has(mn)) return true;
+    for (const e of set) {
+      if (typeof e !== 'string') continue;
+      if (n === e) return true;
+      if (n.length >= 18 && e.length >= 18 && (n.slice(0, 18) === e.slice(0, 18))) return true;
+    }
+    return false;
+  };
+  const existingAffairs = new Set(data.AFFAIRS.flatMap(a => [normTitle(a.title), mainNorm(a.title)]));
+  const existingMil = new Set(data.MIL_DATA.map(a => normTitle(a.title)));
+  const existingBj = new Set(data.BJ_DATA.map(a => normTitle(a.title)));
+  const existingMaterials = new Set(data.MATERIALS.map(m => normTitle(m.title)));
 
   ledger = { date: TODAY, fetchedAt: new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 19).replace('T', ' '),
     sources: [], added: { affairs: [], mil: [], bj: [] }, policyCandidates: [], detailsFetched: 0, errors: [] };
@@ -229,7 +247,7 @@ async function main() {
 
   // 去重并按日期倒序、来源层级优先（中央 > 北京市级 > 区级）
   const PRIORITY = { gov_policy: 1, gov_news: 1, bj_leaders: 2, mva_news: 2, bj_policy: 3, bj_news: 4 };
-  const DISTRICT = /大兴区|东城区|西城区|朝阳区|海淀区|丰台区|石景山区|通州区|昌平区|顺义区|房山区|门头沟区|平谷区|怀柔区|密云区|延庆区/;
+  const DISTRICT = /大兴区|东城区|西城区|朝阳区|海淀区|丰台区|石景山区|通州区|昌平区|顺义区|房山区|门头沟区|平谷区|怀柔区|密云区|延庆区|延庆|经济技术开发区|经开区/;
   const uniq = new Map();
   for (const it of allItems) if (!uniq.has(it.url)) uniq.set(it.url, it);
   const items = Array.from(uniq.values()).sort((a, b) =>
@@ -238,7 +256,7 @@ async function main() {
 
   // ---- 1) 政策候选池（供 update_policy.js 核实后入库，过滤区级与事务性通知）----
   const policyCandidates = items.filter(x =>
-    x.kind === 'policy' && x.date >= daysAgo(5) && !existingMaterials.has(x.title) &&
+    x.kind === 'policy' && x.date >= daysAgo(5) && !isDupTitle(x.title, existingMaterials) &&
     !DISTRICT.test(x.title) && !/公示|申报|名录|赛事|运动员|技术等级|指南/.test(x.title)
   ).slice(0, 12);
   for (const c of policyCandidates.slice(0, 6)) c.excerpt = await getExcerpt(c.url);
@@ -250,7 +268,8 @@ async function main() {
   // ---- 2) 时政要闻自动增量（近3日、官方链接、原文摘要）----
   const newsCands = items.filter(x =>
     x.kind === 'news' && x.date >= daysAgo(3) &&
-    !existingAffairs.has(x.title) && !NEWS_NOISE.test(x.title) && HIGH_VALUE.test(x.title)
+    !DISTRICT.test(x.title) && !/印发《|关于印发/.test(x.title) &&
+    !isDupTitle(x.title, existingAffairs) && !NEWS_NOISE.test(x.title) && HIGH_VALUE.test(x.title)
   );
   // 每天最多取 2 条北京市级动态，优先保证中央要闻与讲话不遗漏
   let bjNewsUsed = 0;
@@ -280,7 +299,7 @@ async function main() {
 
   // ---- 3) 军转特色专题自动增量（退役军人事务部，近7日）----
   const milCands = items.filter(x =>
-    x.sourceId === 'mva_news' && x.date >= daysAgo(7) && !existingMil.has(x.title) &&
+    x.sourceId === 'mva_news' && x.date >= daysAgo(7) && !isDupTitle(x.title, existingMil) &&
     !NEWS_NOISE.test(x.title) && MIL_KW.test(x.title)
   ).slice(0, 4);
   let milAdd = 0;
@@ -297,7 +316,7 @@ async function main() {
   // ---- 4) 北京市情专题自动增量（近7日，首都治理高频主题）----
   const bjCands = items.filter(x =>
     (x.sourceId === 'bj_policy' || x.sourceId === 'bj_news') && x.date >= daysAgo(7) &&
-    !existingBj.has(x.title) && !NEWS_NOISE.test(x.title) && BJ_KW.test(x.title) &&
+    !isDupTitle(x.title, existingBj) && !NEWS_NOISE.test(x.title) && BJ_KW.test(x.title) &&
     !DISTRICT.test(x.title) && !/公示|申报|名录|技术等级|运动员/.test(x.title)
   ).slice(0, 6);
   let bjAdd = 0;
@@ -341,4 +360,4 @@ async function getExcerpt(url) {
   return await extractSummary(url);
 }
 
-main().catch(e => { console.error('官网抓取失败（如实报告）:', e.message); process.exitCode = 1; });
+main().catch(e => { console.error('官网抓取失败（如实报告）:', e.stack || e.message); process.exitCode = 1; });
