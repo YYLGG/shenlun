@@ -1,7 +1,7 @@
 /* 由 fetch_official.js 自动生成，供网页读取每日真实抓取结果 */
 const FETCH_LEDGER = {
   "date": "2026-12-29",
-  "fetchedAt": "2026-12-29 17:10:42",
+  "fetchedAt": "2026-12-29 20:05:14",
   "sources": [
     {
       "id": "gov_policy",
@@ -18,17 +18,15 @@ const FETCH_LEDGER = {
       "url": "https://www.gov.cn/yaowen/liebiao/YAOWENLIEBIAO.json",
       "ok": true,
       "total": 400,
-      "recent": 53,
+      "recent": 55,
       "latestDate": "2026-12-29"
     },
     {
       "id": "bj_policy",
       "name": "北京市政府·政策文件",
       "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/",
-      "ok": true,
-      "total": 999,
-      "recent": 39,
-      "latestDate": "2026-12-29"
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "bj_news",
@@ -52,10 +50,8 @@ const FETCH_LEDGER = {
       "id": "mva_news",
       "name": "退役军人事务部·本部信息",
       "url": "https://www.mva.gov.cn/sy/xx/bnxx/",
-      "ok": true,
-      "total": 15,
-      "recent": 2,
-      "latestDate": "2026-12-25"
+      "ok": false,
+      "error": "HTTP 403"
     },
     {
       "id": "npc_law",
@@ -100,7 +96,7 @@ const FETCH_LEDGER = {
       "ok": true,
       "total": 6,
       "recent": 6,
-      "latestDate": "2026-12-27"
+      "latestDate": "2026-12-29"
     },
     {
       "id": "mod_news",
@@ -108,8 +104,8 @@ const FETCH_LEDGER = {
       "url": "http://www.mod.gov.cn/gfbw/sy/tt_214026/index.html",
       "ok": true,
       "total": 28,
-      "recent": 5,
-      "latestDate": "2026-12-28"
+      "recent": 6,
+      "latestDate": "2026-12-29"
     },
     {
       "id": "mod_xi",
@@ -123,38 +119,46 @@ const FETCH_LEDGER = {
   ],
   "added": {
     "speeches": [],
-    "affairs": [],
+    "affairs": [
+      {
+        "id": "a39",
+        "date": "2026-12-29",
+        "title": "十四届全国人大四次会议8406件代表建议全部办理完毕",
+        "url": "https://www.gov.cn/yaowen/liebiao/202612/content_7089939.htm",
+        "points": [
+          "十四届全国人大常委会第二十六次会议12月29日听取全国人大常委会代表工作委员会关于十四届全国人大四次会议代表建议、批评和意见办理情况的报告。"
+        ]
+      },
+      {
+        "id": "a40",
+        "date": "2026-12-29",
+        "title": "党的二十届五中全会主要文件外文版和民族文版出版发行",
+        "url": "https://www.gov.cn/yaowen/liebiao/202612/content_7089930.htm",
+        "points": [
+          "《中国共产党第二十届中央委员会第五次全体会议公报》《中共中央关于持之以恒推进全面从严治党若干重大问题的决定》《关于〈中共中央关于持之以恒推进全面从严治党若干重大问题的决定〉的说明》的英文、法文、西班牙文、日文、俄文、德文、阿拉伯文、葡萄牙文、越南文、老挝文等10种外文版已由中央编译出版社、外文出版社…"
+        ]
+      }
+    ],
     "mil": [],
-    "bj": []
+    "bj": [
+      {
+        "date": "2026-12-29",
+        "title": "北京农安专家团队再赴和田 技术帮扶促提升",
+        "url": "https://www.beijing.gov.cn/ywdt/gzdt/202612/t20261229_5026792.html"
+      },
+      {
+        "date": "2026-12-29",
+        "title": "走进田间看标准！北京市举办“安优鲜”草莓示范基地观摩活动",
+        "url": "https://www.beijing.gov.cn/ywdt/gzdt/202612/t20261229_5026788.html"
+      }
+    ]
   },
-  "policyCandidates": [
-    {
-      "title": "北京市广播电视局关于印发 《北京市“十五五”时期广播电视和网络视听发展规划》的通知",
-      "date": "2026-12-29",
-      "org": "北京市人民政府",
-      "level": 2,
-      "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261229_5026247.html",
-      "sourceId": "bj_policy",
-      "label": "北京市政府·政策原文",
-      "excerpt": [
-        "各相关单位：按照全市十五五规划编制有关工作要求，为推动十五五时期北京市广播电视和网络视听行业高质量发展，市广电局牵头编制了《北京市十五五时期广播电视和网络视听发展规划》。"
-      ]
-    },
-    {
-      "title": "北京市规划和自然资源委员会关于进一步做好本市建设工程档案管理工作的通知",
-      "date": "2026-12-25",
-      "org": "北京市人民政府",
-      "level": 2,
-      "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261225_5016718.html",
-      "sourceId": "bj_policy",
-      "label": "北京市政府·政策原文",
-      "excerpt": [
-        "落实建设工程档案同步归档工程建设单位应当根据工程建设进度及时收集、整理建设工程各环节文件材料，确保归档进度与工程建设进度同步，并定期督促、查验勘察、设计、施工、监理等有关单位建设工程文件材料收集、整理和归档情况。"
-      ]
-    }
+  "policyCandidates": [],
+  "detailsFetched": 4,
+  "errors": [
+    "北京市政府·政策文件: fetch failed",
+    "退役军人事务部·本部信息: HTTP 403"
   ],
-  "detailsFetched": 2,
-  "errors": [],
   "policyAudit": {
     "totalSinceJune": 71,
     "covered": 71,
@@ -163,15 +167,15 @@ const FETCH_LEDGER = {
   },
   "totals": {
     "MATERIALS": 161,
-    "AFFAIRS": 64,
+    "AFFAIRS": 66,
     "MIL_DATA": 14,
-    "BJ_DATA": 18,
+    "BJ_DATA": 20,
     "LEADER_SPEECHES": 24,
     "latestAffairDate": "2026-12-29"
   },
   "dailyNew": {
     "date": "2026-12-29",
-    "total": 13,
+    "total": 17,
     "note": "新建「重要讲话专题」，集中收录习近平主席与张升民副主席等讲话/文章 24 篇（含历史回溯）",
     "groups": [
       {
@@ -274,6 +278,40 @@ const FETCH_LEDGER = {
             "added": "2026-12-29",
             "title": "人工智能法草案提请全国人大常委会会议初次审议",
             "url": "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261228_459499.html"
+          },
+          {
+            "view": "affairs",
+            "date": "2026-12-29",
+            "added": "",
+            "title": "十四届全国人大四次会议8406件代表建议全部办理完毕",
+            "url": "https://www.gov.cn/yaowen/liebiao/202612/content_7089939.htm"
+          },
+          {
+            "view": "affairs",
+            "date": "2026-12-29",
+            "added": "",
+            "title": "党的二十届五中全会主要文件外文版和民族文版出版发行",
+            "url": "https://www.gov.cn/yaowen/liebiao/202612/content_7089930.htm"
+          }
+        ]
+      },
+      {
+        "view": "bj",
+        "name": "北京市情",
+        "items": [
+          {
+            "view": "bj",
+            "date": "2026-12-29",
+            "added": "",
+            "title": "北京农安专家团队再赴和田 技术帮扶促提升",
+            "url": "https://www.beijing.gov.cn/ywdt/gzdt/202612/t20261229_5026792.html"
+          },
+          {
+            "view": "bj",
+            "date": "2026-12-29",
+            "added": "",
+            "title": "走进田间看标准！北京市举办“安优鲜”草莓示范基地观摩活动",
+            "url": "https://www.beijing.gov.cn/ywdt/gzdt/202612/t20261229_5026788.html"
           }
         ]
       }
