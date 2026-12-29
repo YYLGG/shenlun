@@ -1,7 +1,7 @@
 /* 由 fetch_official.js 自动生成，供网页读取每日真实抓取结果 */
 const FETCH_LEDGER = {
   "date": "2026-12-29",
-  "fetchedAt": "2026-12-29 15:34:20",
+  "fetchedAt": "2026-12-29 15:36:19",
   "sources": [
     {
       "id": "gov_policy",

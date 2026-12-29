@@ -169,6 +169,10 @@ function pulseHtml() {
   const ok = (L.sources || []).filter(s => s.ok).length;
   const failed = (L.sources || []).filter(s => !s.ok);
   const add = L.added || { affairs: [], mil: [], bj: [] };
+  const today = L.date || '';
+  const todayAff = AFFAIRS.filter(a => a.date === today).length;
+  const todayMil = (typeof MIL_DATA !== 'undefined' ? MIL_DATA : []).filter(x => x.date === today).length;
+  const todayBj = (typeof BJ_DATA !== 'undefined' ? BJ_DATA : []).filter(x => x.date === today).length;
   const latestAffair = AFFAIRS.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))[0];
   const rows = (L.sources || []).map(s =>
     `<span class="pulse-src ${s.ok ? 'ok' : 'bad'}">${s.name}<b>${s.ok ? '近7日 ' + s.recent + ' 条' : '抓取失败：' + (s.error || '未知原因')}</b></span>`).join('');
@@ -179,10 +183,10 @@ function pulseHtml() {
     </div>
     ${failed.length ? `<div class="notice-bar" style="margin-bottom:12px;border-left-color:#9c1c1c"><span>⚠ 本次有 <b>${failed.length}</b> 个官方源抓取失败：${failed.map(s => s.name).join('、')}。对应栏目可能未更新，请核对下方失败原因。</span></div>` : ''}
     <div class="pulse-metrics">
-      <div class="pm"><span class="pm-n">${add.affairs.length}</span><span class="pm-l">今日新增时政</span></div>
-      <div class="pm"><span class="pm-n">${(L.policyCandidates || []).length}</span><span class="pm-l">政策核实候选</span></div>
-      <div class="pm"><span class="pm-n">${add.mil.length}</span><span class="pm-l">军转专题增量</span></div>
-      <div class="pm"><span class="pm-n">${add.bj.length}</span><span class="pm-l">北京市情增量</span></div>
+      <div class="pm"><span class="pm-n">${todayAff}</span><span class="pm-l">今日时政（发布日）</span></div>
+      <div class="pm"><span class="pm-n">${(L.policyCandidates || []).length}</span><span class="pm-l">政策待核实</span></div>
+      <div class="pm"><span class="pm-n">${todayMil}</span><span class="pm-l">今日军转动态</span></div>
+      <div class="pm"><span class="pm-n">${todayBj}</span><span class="pm-l">今日北京动态</span></div>
       <div class="pm"><span class="pm-n">${AFFAIRS.length}</span><span class="pm-l">时政库总量</span></div>
       <div class="pm"><span class="pm-n">${MATERIALS.length}</span><span class="pm-l">公文库总量</span></div>
     </div>
