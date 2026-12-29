@@ -639,3 +639,11 @@ button,input,select{font-family:inherit}
   .mini-duo,.map-cols{grid-template-columns:1fr}
   .map-metrics{grid-template-columns:repeat(2,1fr)}
 }
+
+/* ===== 存档按周汇总 & 军转专题分组 ===== */
+.week-block{margin-bottom:22px}
+.week-hd{font-size:13px;font-weight:700;color:var(--red-deep);background:#faf8f3;border-left:4px solid var(--red);padding:8px 12px;border-radius:0 6px 6px 0;margin-bottom:10px}
+.week-hd b{color:var(--red)}
+.spec-group{margin-bottom:22px}
+.spec-group-hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--red-deep);border-bottom:2px solid #ead9b4;padding:6px 0 9px;margin-bottom:12px}
+.spec-group-hd span{font-size:11.5px;color:var(--ink-3);font-weight:400}
