@@ -425,9 +425,11 @@ const archiveJs = '/* 由 gen_daily.js 自动生成：每日推送归档清单�
 fs.writeFileSync(path.join(base, 'push_archive.js'), archiveJs, 'utf8');
 console.log('归档清单已更新:', archives.length, '份推送');
 
-/* ==== 每日修改日志：仅写入私有目录 /workspace/juanguan-private（不发布到线上） ==== */
+/* ==== 每日修改日志：仅写入本机私有目录（不发布到线上） ==== */
 const dateStr = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-const PRIVATE_DIR = '/workspace/juanguan-private';
+const PRIVATE_DIR = process.env.SHENLUN_PRIVATE_DIR
+  || (fs.existsSync('/workspace/juanguan-private') ? '/workspace/juanguan-private'
+    : (process.env.GITHUB_ACTIONS ? require('os').tmpdir() : require('path').join(require('os').homedir(), '.shenlun-private')));
 if (!fs.existsSync(PRIVATE_DIR)) fs.mkdirSync(PRIVATE_DIR, { recursive: true });
 const STATE_FILE = path.join(PRIVATE_DIR, '修改日志_state.json');
 const LOG_FILE = path.join(PRIVATE_DIR, '修改日志.md');

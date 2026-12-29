@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', function () {
 `;
 html = repl(html, '</body>', embed + '</body>');
 
-const out = '/workspace/军转申论研学_完整离线版.html';
+const out = process.env.SHENLUN_OFFLINE_OUT || path.join(base, '..', '军转申论研学_完整离线版.html');
 fs.writeFileSync(out, html, 'utf8');
 console.log('已生成:', out);
 console.log('文件大小:', (Buffer.byteLength(html, 'utf8') / 1024).toFixed(1) + ' KB');

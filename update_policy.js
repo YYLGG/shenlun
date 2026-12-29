@@ -128,7 +128,10 @@ fs.writeFileSync(dataPath, src, 'utf8');
 
 // ---- 记录入库日期到账本（供每日推送判断"当日新增"，实现"每天一张新报纸"） ----
 try {
-  const LEDGERS = [path.join(base, '入库日期.json'), path.join('/workspace/juanguan-private', '入库日期.json')];
+  const PRIVATE_LEDGER = process.env.SHENLUN_PRIVATE_DIR
+    ? path.join(process.env.SHENLUN_PRIVATE_DIR, '入库日期.json')
+    : (fs.existsSync('/workspace/juanguan-private') ? '/workspace/juanguan-private/入库日期.json' : null);
+  const LEDGERS = [path.join(base, '入库日期.json')].concat(PRIVATE_LEDGER ? [PRIVATE_LEDGER] : []);
   let ledger = {};
   for (const lp of LEDGERS) { try { ledger = JSON.parse(fs.readFileSync(lp, 'utf8')); break; } catch (e) {} }
   // 北京时间当天（date 是政策发布日期，可能与入库日不同，故用入库当天）

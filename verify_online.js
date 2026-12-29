@@ -15,7 +15,11 @@ const base = __dirname;
 const SITE = 'https://yylgg.github.io/shenlun';
 const OWNER = 'YYLGG';
 const REPO = 'shenlun';
-const TOKEN_FILE = '/workspace/juanguan-private/github_token.txt';
+const TOKEN_FILE = process.env.SHENLUN_PRIVATE_DIR
+  ? path.join(process.env.SHENLUN_PRIVATE_DIR, 'github_token.txt')
+  : (fs.existsSync('/workspace/juanguan-private/github_token.txt')
+    ? '/workspace/juanguan-private/github_token.txt'
+    : path.join(require('os').homedir(), '.shenlun-private/github_token.txt'));
 
 const now = new Date(Date.now() + 8 * 3600 * 1000);
 const today = process.argv[2] || `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}-${String(now.getUTCDate()).padStart(2, '0')}`;

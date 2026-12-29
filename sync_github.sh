@@ -9,7 +9,7 @@ TOKEN_SCRIPT="/root/.codebuddy/skills/github-connector/scripts/get_token.sh"
 REPO_OWNER="YYLGG"
 REPO_NAME="shenlun"
 BRANCH="main"
-SRC="/workspace/juanguan-shenlun"
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 API="https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents"
 
 # 1) 动态获取 GitHub 令牌（连接器授权的 OAuth token）
