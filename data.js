@@ -4153,6 +4153,41 @@ const AFFAIRS = [
     points: ["托育服务法草案将二审 拟推动托幼一体化发展_中国人大网"],
     use: "可作为当前时政与首都发展主题的最新权威时政依据，用于背景引述、分论点佐证或开头点题；要点摘自官方原文，引用请以原文为准。",
     link: { url: "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261228_459491.html", label: '中国人大网·原文' }
+  },
+  {
+    id: 'a36', cat: 'current', level: 1, date: '2026-12-28', org: '中国人大网',
+    title: "刑事诉讼法修正草案二审稿拟完善对查扣冻的检察监督",
+    points: ["刑事诉讼法修正草案二审稿拟完善对查扣冻的检察监督_中国人大网"],
+    use: "可作为当前时政与首都发展主题的最新权威时政依据，用于背景引述、分论点佐证或开头点题；要点摘自官方原文，引用请以原文为准。",
+    link: { url: "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261228_459474.html", label: '中国人大网·原文' }
+  },
+  {
+    id: 'a37', cat: 'current', level: 1, date: '2026-12-28', org: '中国人大网',
+    title: "金融法草案三审 进一步规范金融产品营销行为",
+    points: ["金融法草案三审 进一步规范金融产品营销行为_中国人大网"],
+    use: "可作为高质量发展与经济工作主题的最新权威时政依据，用于背景引述、分论点佐证或开头点题；要点摘自官方原文，引用请以原文为准。",
+    link: { url: "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261228_459549.html", label: '中国人大网·原文' }
+  },
+  {
+    id: 'a38', cat: 'current', level: 1, date: '2026-12-28', org: '中国人大网',
+    title: "托育服务法草案二审 明确普惠性托育机构收费实行政府指导价",
+    points: ["托育服务法草案二审明确普惠性托育机构收费实行政府指导价_中国人大网"],
+    use: "可作为当前时政与首都发展主题的最新权威时政依据，用于背景引述、分论点佐证或开头点题；要点摘自官方原文，引用请以原文为准。",
+    link: { url: "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261228_459546.html", label: '中国人大网·原文' }
+  },
+  {
+    id: 'a39', cat: 'current', level: 1, date: '2026-12-28', org: '中国人大网',
+    title: "价格法拟修改 健全价格治理机制",
+    points: ["价格法拟修改 健全价格治理机制_中国人大网"],
+    use: "可作为深化改革与制度完善主题的最新权威时政依据，用于背景引述、分论点佐证或开头点题；要点摘自官方原文，引用请以原文为准。",
+    link: { url: "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261228_459544.html", label: '中国人大网·原文' }
+  },
+  {
+    id: 'a40', cat: 'current', level: 1, date: '2026-12-28', org: '中国人大网',
+    title: "我国拟为产业工人队伍建设专门立法",
+    points: ["我国拟为产业工人队伍建设专门立法_中国人大网"],
+    use: "可作为高质量发展与经济工作主题的最新权威时政依据，用于背景引述、分论点佐证或开头点题；要点摘自官方原文，引用请以原文为准。",
+    link: { url: "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261228_459543.html", label: '中国人大网·原文' }
   }
 ];
 
@@ -4610,7 +4645,12 @@ const AFFAIR_TAGS = {
   a32: { themes:["economy"], spirits:[] },
   a33: { themes:["economy"], spirits:["rule"] },
   a34: { themes:["economy"], spirits:["rule"] },
-  a35: { themes:[], spirits:["rule"] }
+  a35: { themes:[], spirits:["rule"] },
+  a36: { themes:[], spirits:["rule"] },
+  a37: { themes:["economy"], spirits:["rule"] },
+  a38: { themes:[], spirits:["rule"] },
+  a39: { themes:["reform"], spirits:["system","rule"] },
+  a40: { themes:["economy"], spirits:["rule"] }
 };
 
 /* ---------- 扩充关键词（在原热点词基础上追加） ----------
