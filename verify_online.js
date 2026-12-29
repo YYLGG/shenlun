@@ -161,6 +161,26 @@ async function checkOnce(round) {
     info.push(`历史存档抽检 ${histDates.length} 份（${histDates.join('/')}）字节一致、时政日期不越界`);
   }
 
+  // 4c) 全部存档 PDF 必须真实可下载（网页「下载 PDF」按钮不能 404，大小须与本地一致）
+  const pdfs = localArchive.PUSH_ARCHIVE.map(a => a.file.replace(/\.html$/, '.pdf'));
+  const headOne = async (f) => {
+    try {
+      const r = await fetch(`${SITE}/${encodeURIComponent(f)}?v=${stamp}`, { method: 'HEAD', signal: AbortSignal.timeout(20000) });
+      return [f, r.status, Number(r.headers.get('content-length') || 0)];
+    } catch (e) { return [f, 0, 0]; }
+  };
+  const pdfRes = [];
+  for (let i = 0; i < pdfs.length; i += 8) pdfRes.push(...await Promise.all(pdfs.slice(i, i + 8).map(headOne)));
+  const pdfBad = [];
+  for (const [f, st, len] of pdfRes) {
+    if (st !== 200) { pdfBad.push(`${f}(HTTP ${st})`); continue; }
+    let localSize = 0;
+    try { localSize = fs.statSync(path.join(base, f)).size; } catch (e) { pdfBad.push(`${f}(本地缺失)`); continue; }
+    if (len && len !== localSize) pdfBad.push(`${f}(线上 ${len}≠本地 ${localSize})`);
+  }
+  if (pdfBad.length) fails.push(`存档 PDF 异常 ${pdfBad.length} 个：${pdfBad.slice(0, 4).join('、')}`);
+  else info.push(`存档 PDF ${pdfRes.length} 份均可下载且大小一致`);
+
   // 5) 首页
   const idx = await getText(`${SITE}/?v=${stamp}`);
   if (idx.status !== 200) fails.push(`线上首页 HTTP ${idx.status}`);

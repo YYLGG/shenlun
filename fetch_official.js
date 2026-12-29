@@ -324,7 +324,7 @@ async function main() {
   const bjCands = items.filter(x =>
     (x.sourceId === 'bj_policy' || x.sourceId === 'bj_news') && x.date >= daysAgo(7) &&
     !isDupTitle(x.title, existingBj) && !NEWS_NOISE.test(x.title) && BJ_KW.test(x.title) &&
-    !DISTRICT.test(x.title) && !/公示|申报|名录|技术等级|运动员|遴选|认定|复核|制氧机|工伤|项目指南|揭榜/.test(x.title)
+    !DISTRICT.test(x.title) && !/公示|申报|名录|技术等级|运动员|遴选|认定|复核|制氧机|工伤|项目指南|揭榜|征集|档案|储备|服务机构|需求清单|采购|招标/.test(x.title)
   ).slice(0, 6);
   let bjAdd = 0;
   const bjEntries = [];
