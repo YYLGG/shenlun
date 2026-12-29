@@ -691,7 +691,7 @@ const NAV_GROUPS = [
     { view: 'progress', name: '学习进度打卡', icon: '◐', color: '#16a085', count: '', desc: '自动记录已学日课、已读材料与收藏金句，本机保存，形成复习闭环。' }
   ]},
   { el: '#navGroup2', items: [
-    { view: 'affairs', name: '时政要闻速览', icon: '◉', color: '#c0392b', count: AFFAIRS.length + ' 条', desc: '习近平最新讲话、中央全会与人大决议、权威媒体文章、APEC等时事。' },
+    { view: 'affairs', name: '时政要闻速览', icon: '◉', color: '#c0392b', count: AFFAIRS.length + ' 条', desc: '习近平最新讲话、中央政治局与全国人大常委会决议、新华社权威述评及近期重大时事，持续滚动更新。' },
     { view: 'library', name: '五位一体材料库', icon: '▤', color: '#2c5d8f', count: MATERIALS.length + ' 份', desc: '经济/政治/文化/社会/生态五类公文，支持层级、文种筛选与搜索。' },
     { view: 'topics', name: '主题·精神分类', icon: '◈', color: '#8e44ad', count: THEMES.length + '主题·' + SPIRITS.length + '精神', desc: '按政策主题与思想精神两条主线横向梳理，点击卡片看关联内容。' },
     { view: 'stats', name: '数据统计看板', icon: '▧', color: '#d68910', count: '6 图表', desc: '领域/层级/主题/精神/时政/文种分布图，关键词词云与热度排行。' },
