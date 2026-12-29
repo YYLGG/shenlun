@@ -1,7 +1,7 @@
 /* 由 fetch_official.js 自动生成，供网页读取每日真实抓取结果 */
 const FETCH_LEDGER = {
   "date": "2026-12-29",
-  "fetchedAt": "2026-12-29 15:32:32",
+  "fetchedAt": "2026-12-29 15:34:20",
   "sources": [
     {
       "id": "gov_policy",
@@ -61,18 +61,7 @@ const FETCH_LEDGER = {
   "added": {
     "affairs": [],
     "mil": [],
-    "bj": [
-      {
-        "date": "2026-12-23",
-        "title": "北京市经济和信息化局关于印发《北京市失信惩戒措施补充清单（2026年版）》的通知",
-        "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261223_5012891.html"
-      },
-      {
-        "date": "2026-12-23",
-        "title": "市政府召开常务会议 研究深化养老服务改革发展有关工作等事项 市长殷勇主持会议",
-        "url": "https://www.beijing.gov.cn/ywdt/hyxx/szf/202612/t20261223_5011564.html"
-      }
-    ]
+    "bj": []
   },
   "policyCandidates": [
     {
@@ -100,7 +89,7 @@ const FETCH_LEDGER = {
       ]
     }
   ],
-  "detailsFetched": 4,
+  "detailsFetched": 2,
   "errors": [],
   "totals": {
     "MATERIALS": 111,
