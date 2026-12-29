@@ -72,18 +72,7 @@ const FETCH_LEDGER = {
       }
     ],
     "mil": [],
-    "bj": [
-      {
-        "date": "2026-12-25",
-        "title": "北京市劳动能力鉴定中心（北京市工伤保险事务管理中心）关于开展新增工伤配置制氧机机构工作的通知",
-        "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261225_5017625.html"
-      },
-      {
-        "date": "2026-12-25",
-        "title": "北京市经济和信息化局关于开展2026年制造业单项冠军企业遴选认定和复核评价工作的通知",
-        "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261225_5017588.html"
-      }
-    ]
+    "bj": []
   },
   "policyCandidates": [
     {
