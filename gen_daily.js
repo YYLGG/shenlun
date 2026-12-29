@@ -382,3 +382,21 @@ try {
   const detail = (e.stderr || e.stdout || e.message || '').toString().trim();
   console.error('GitHub Pages 同步失败（如实报告）:', detail);
 }
+
+/* ==== 每日上线真实性校验：核验线上实际内容，不通过即报错 ==== */
+try {
+  const { execFileSync } = require('child_process');
+  const verifyScript = path.join(base, 'verify_online.js');
+  if (fs.existsSync(verifyScript)) {
+    console.log('正在核验 GitHub Pages 线上实际内容…');
+    const vout = execFileSync('node', [verifyScript], { encoding: 'utf8', timeout: 300000 });
+    console.log(vout.trim());
+  } else {
+    console.error('未找到 verify_online.js，无法完成线上校验');
+    process.exitCode = 1;
+  }
+} catch (e) {
+  const detail = (e.stderr || e.stdout || e.message || '').toString().trim();
+  console.error('线上内容校验失败（如实报告）:', detail);
+  process.exitCode = 1;
+}
