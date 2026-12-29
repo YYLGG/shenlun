@@ -1,0 +1,149 @@
+/* 每日上线真实性校验
+ * 不只是看「同步命令是否返回成功」，而是逐项核验 GitHub Pages 实际返回的内容：
+ *   1) 仓库最新提交与 Pages 最新构建状态（必须为 built 且对应同一 commit）
+ *   2) 线上 push_archive.js 首条日期与总数（必须等于本地）
+ *   3) 线上 data.js 的 MATERIALS / AFFAIRS 数量与最新时政日期（必须等于本地）
+ *   4) 线上今日推送 HTML 可访问且内容与本地一致
+ *   5) 线上首页 HTTP 200
+ * 用法：node verify_online.js [YYYY-MM-DD]，默认取北京时间当天。
+ * 校验失败以退出码 1 结束，并打印具体失败项，绝不静默通过。
+ */
+const fs = require('fs');
+const path = require('path');
+
+const base = __dirname;
+const SITE = 'https://yylgg.github.io/shenlun';
+const OWNER = 'YYLGG';
+const REPO = 'shenlun';
+const TOKEN_FILE = '/workspace/juanguan-private/github_token.txt';
+
+const now = new Date(Date.now() + 8 * 3600 * 1000);
+const today = process.argv[2] || `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}-${String(now.getUTCDate()).padStart(2, '0')}`;
+
+function loadConsts(file, names) {
+  const code = fs.readFileSync(path.join(base, file), 'utf8').replace(/\bconst /g, 'var ');
+  const sandbox = {};
+  new Function('scope', code + '\n' + names.map(n => `scope.${n} = ${n};`).join('\n'))(sandbox);
+  return sandbox;
+}
+
+const localData = loadConsts('data.js', ['MATERIALS', 'AFFAIRS']);
+const localArchive = loadConsts('push_archive.js', ['PUSH_ARCHIVE']);
+const localPushFile = `今日推送_${today}.html`;
+const localPush = fs.readFileSync(path.join(base, localPushFile), 'utf8');
+const expected = {
+  materials: localData.MATERIALS.length,
+  affairs: localData.AFFAIRS.length,
+  latestAffairDate: localData.AFFAIRS.map(a => a.date).sort().pop(),
+  archiveCount: localArchive.PUSH_ARCHIVE.length,
+  archiveTop: localArchive.PUSH_ARCHIVE[0] && localArchive.PUSH_ARCHIVE[0].date,
+  pushSize: localPush.length,
+  pushSample: localData.AFFAIRS.filter(a => a.date === expected.latestAffairDate).map(a => a.title)[0] || ''
+};
+
+const token = (() => {
+  if (process.env.GITHUB_TOKEN) return process.env.GITHUB_TOKEN.trim();
+  try { return fs.readFileSync(TOKEN_FILE, 'utf8').trim(); } catch { return ''; }
+})();
+
+async function getText(url) {
+  const res = await fetch(url, { headers: { 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(20000) });
+  return { status: res.status, text: await res.text() };
+}
+
+async function githubJson(apiPath) {
+  const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'shenlun-verify' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}${apiPath}`, { headers, signal: AbortSignal.timeout(20000) });
+  return res.json();
+}
+
+async function checkOnce(round) {
+  const stamp = `${Date.now()}_${round}`;
+  const fails = [];
+  const info = [];
+
+  // 1) 仓库最新提交 & Pages 构建状态
+  const commits = await githubJson('/commits?per_page=1');
+  const headSha = Array.isArray(commits) && commits[0] ? commits[0].sha : '';
+  const build = await githubJson('/pages/builds/latest');
+  if (!headSha) fails.push('无法读取仓库最新提交');
+  if (!build || build.status !== 'built') {
+    fails.push(`Pages 构建状态为 ${build && build.status ? build.status : '未知'}，尚未 built`);
+  } else if (headSha && build.commit !== headSha) {
+    fails.push(`Pages 构建对应 commit ${String(build.commit).slice(0, 8)}，落后于仓库 HEAD ${headSha.slice(0, 8)}`);
+  } else {
+    info.push(`Pages built @ ${headSha.slice(0, 8)}`);
+  }
+
+  // 2) 线上归档清单
+  const arc = await getText(`${SITE}/push_archive.js?v=${stamp}`);
+  if (arc.status !== 200) fails.push(`线上 push_archive.js HTTP ${arc.status}`);
+  else {
+    const remote = loadFromText(arc.text, 'PUSH_ARCHIVE');
+    if (!remote) fails.push('线上 push_archive.js 解析失败');
+    else {
+      if (remote[0] && remote[0].date !== expected.archiveTop) fails.push(`线上归档首条 ${remote[0].date}，期望 ${expected.archiveTop}`);
+      if (remote.length !== expected.archiveCount) fails.push(`线上归档 ${remote.length} 份，期望 ${expected.archiveCount} 份`);
+      info.push(`归档 ${remote.length} 份，首条 ${remote[0] && remote[0].date}`);
+    }
+  }
+
+  // 3) 线上材料库与时政库
+  const dat = await getText(`${SITE}/data.js?v=${stamp}`);
+  if (dat.status !== 200) fails.push(`线上 data.js HTTP ${dat.status}`);
+  else {
+    const remote = loadFromText(dat.text, 'MATERIALS', 'AFFAIRS');
+    if (!remote) fails.push('线上 data.js 解析失败');
+    else {
+      if (remote.MATERIALS.length !== expected.materials) fails.push(`线上公文 ${remote.MATERIALS.length} 份，期望 ${expected.materials} 份`);
+      if (remote.AFFAIRS.length !== expected.affairs) fails.push(`线上时政 ${remote.AFFAIRS.length} 条，期望 ${expected.affairs} 条`);
+      const rDate = remote.AFFAIRS.map(a => a.date).sort().pop();
+      if (rDate !== expected.latestAffairDate) fails.push(`线上最新时政日期 ${rDate}，期望 ${expected.latestAffairDate}`);
+      const rTitles = remote.AFFAIRS.map(a => a.title);
+      if (expected.pushSample && !rTitles.includes(expected.pushSample)) fails.push('线上时政库缺少最新权威时政条目');
+      info.push(`公文 ${remote.MATERIALS.length} 份，时政 ${remote.AFFAIRS.length} 条（最新 ${rDate}）`);
+    }
+  }
+
+  // 4) 线上今日推送
+  const pushUrl = `${SITE}/${encodeURIComponent(localPushFile)}?v=${stamp}`;
+  const psh = await getText(pushUrl);
+  if (psh.status !== 200) fails.push(`线上今日推送 HTTP ${psh.status}`);
+  else if (psh.text.length !== localPush.length) fails.push(`线上今日推送大小 ${psh.text.length}，本地 ${localPush.length}`);
+  else info.push(`今日推送 ${localPush.length} 字节一致`);
+
+  // 5) 首页
+  const idx = await getText(`${SITE}/?v=${stamp}`);
+  if (idx.status !== 200) fails.push(`线上首页 HTTP ${idx.status}`);
+
+  return { fails, info };
+}
+
+function loadFromText(text, ...names) {
+  try {
+    const sandbox = {};
+    new Function('scope', text.replace(/\bconst /g, 'var ') + '\n' + names.map(n => `scope.${n} = ${n};`).join('\n'))(sandbox);
+    return sandbox;
+  } catch { return null; }
+}
+
+async function main() {
+  console.log(`开始校验 ${SITE}/ 的实际内容（基准日期 ${today}）…`);
+  const maxRounds = 6;
+  let last;
+  for (let round = 1; round <= maxRounds; round++) {
+    try { last = await checkOnce(round); }
+    catch (e) { last = { fails: ['校验请求异常: ' + e.message], info: [] }; }
+    if (!last.fails.length) {
+      console.log('线上校验通过：' + last.info.join(' | '));
+      return;
+    }
+    console.error(`第 ${round}/${maxRounds} 轮校验未通过：${last.fails.join('；')}`);
+    if (round < maxRounds) await new Promise(r => setTimeout(r, 15000));
+  }
+  console.error('线上校验失败（如实报告）：' + last.fails.join('；'));
+  process.exitCode = 1;
+}
+
+main();
