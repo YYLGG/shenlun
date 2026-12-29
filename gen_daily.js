@@ -6,36 +6,58 @@ const base = __dirname;
 // 在线完整版公网链接（GitHub Pages 为唯一权威线上地址）
 const SHARE_LINK = 'https://yylgg.github.io/shenlun/';
 
+/* ==== 日期参数：node gen_daily.js [YYYY-MM-DD] ====
+ * 不传参数：按北京时间当天执行完整链路（抓取→生成→PDF→同步→校验）
+ * 传入日期：按截至该日的可见数据回放重建历史存档，不抓取、不同步、不重建归档清单
+ */
+const argDate = (process.argv[2] || '').trim();
+const REPLAY = /^\d{4}-\d{2}-\d{2}$/.test(argDate);
+const todayStamp = REPLAY ? argDate : (() => {
+  const b = new Date(Date.now() + 8 * 3600 * 1000);
+  return `${b.getUTCFullYear()}-${String(b.getUTCMonth() + 1).padStart(2, '0')}-${String(b.getUTCDate()).padStart(2, '0')}`;
+})();
+
 /* ==== 每日第一步：真实访问官方站点抓取最新时政/军转/北京市情，并生成政策候选 ==== */
 let fetchInfo = null;
-try {
-  const { execFileSync } = require('child_process');
-  const fetchOut = execFileSync('node', [path.join(base, 'fetch_official.js')], { encoding: 'utf8', timeout: 300000 });
-  console.log(fetchOut.trim());
-  try { fetchInfo = JSON.parse(fs.readFileSync(path.join(base, '官网抓取台账.json'), 'utf8')); } catch (e) {}
-} catch (e) {
-  const detail = (e.stderr || e.stdout || e.message || '').toString().trim();
-  console.error('官网抓取失败（如实报告）:', detail);
-  try { fetchInfo = JSON.parse(fs.readFileSync(path.join(base, '官网抓取台账.json'), 'utf8')); } catch (e2) {}
+if (REPLAY) {
+  console.log('历史存档回放模式：截至', todayStamp, '（不执行官网抓取，不覆盖当日抓取台账）');
+} else {
+  try {
+    const { execFileSync } = require('child_process');
+    const fetchOut = execFileSync('node', [path.join(base, 'fetch_official.js')], { encoding: 'utf8', timeout: 300000 });
+    console.log(fetchOut.trim());
+    try { fetchInfo = JSON.parse(fs.readFileSync(path.join(base, '官网抓取台账.json'), 'utf8')); } catch (e) {}
+  } catch (e) {
+    const detail = (e.stderr || e.stdout || e.message || '').toString().trim();
+    console.error('官网抓取失败（如实报告）:', detail);
+    try { fetchInfo = JSON.parse(fs.readFileSync(path.join(base, '官网抓取台账.json'), 'utf8')); } catch (e2) {}
+  }
 }
 
 let code = fs.readFileSync(path.join(base, 'data.js'), 'utf8').replace(/\bconst /g, 'var ');
 (0, eval)(code);
 
-const now = new Date();
-const beijing = new Date(now.getTime() + 8 * 3600 * 1000);
-const y = beijing.getUTCFullYear();
-const m = beijing.getUTCMonth() + 1;
-const d = beijing.getUTCDate();
+const [y, m, d] = todayStamp.split('-').map(Number);
 const weekArr = ['日','一','二','三','四','五','六'];
-const week = '星期' + weekArr[beijing.getUTCDay()];
+const week = '星期' + weekArr[new Date(y, m - 1, d).getDay()];
 
-const qi = (d - 1) % QUOTES.length;
-const oi = (d - 1) % OUTLINE_DAYS.length;
-const qai = (d - 1) % QA_DAYS.length;
-const q = QUOTES[qi];
-const o = OUTLINE_DAYS[oi];
-const qa = QA_DAYS[qai];
+/* 回放时严格排除晚于存档日才出现/发布的金句与拓展日课，保证历史存档不含未来内容 */
+const quoteSince = q => {
+  const m = q.source.match(/(20\d{2})年(\d{1,2})月(\d{1,2})日/);
+  if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+  return /2026/.test(q.source) ? '2026-12-29' : '2000-01-01';
+};
+const lessonSince = x => x.since || (/(专题拓展|时政拓展问答)/.test(x.badge || '') ? '2026-12-29' : '2000-01-01');
+const quotesAvail = REPLAY ? QUOTES.filter(q => quoteSince(q) <= todayStamp) : QUOTES;
+const outlineAvail = REPLAY ? OUTLINE_DAYS.filter(x => lessonSince(x) <= todayStamp) : OUTLINE_DAYS;
+const qaAvail = REPLAY ? QA_DAYS.filter(x => lessonSince(x) <= todayStamp) : QA_DAYS;
+
+const qi = (d - 1) % quotesAvail.length;
+const oi = (d - 1) % outlineAvail.length;
+const qai = (d - 1) % qaAvail.length;
+const q = quotesAvail[qi];
+const o = outlineAvail[oi];
+const qa = qaAvail[qai];
 
 /* ==== 当日新增公文：按"入库日期账本"筛选，实现"每天一张新报纸" ==== */
 // 今日推送只展示当天新入库的政策；历史公文不再重复出现，改由站内搜索/材料库查阅。
@@ -44,7 +66,7 @@ let intakeLedger = {};
 for (const ledgerPath of [path.join(base, '入库日期.json'), '/workspace/juanguan-private/入库日期.json']) {
   try { intakeLedger = JSON.parse(fs.readFileSync(ledgerPath, 'utf8')); break; } catch (e) {}
 }
-const todayStamp = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+const visibleDocs = MATERIALS.filter(mm => (intakeLedger[mm.id] || mm.date) <= todayStamp);
 const allDocs = MATERIALS.filter(mm => intakeLedger[mm.id] === todayStamp);
 const DOM_ORDER = ['economy','politics','culture','social','eco'];
 const grouped = DOM_ORDER.map(key => ({
@@ -58,12 +80,14 @@ const grouped = DOM_ORDER.map(key => ({
 const words = [0,1,2].map(k => HOTWORDS[(d - 1 + k * 7) % HOTWORDS.length]);
 
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-/* ==== 时政要闻：最新时政按日期取前4条 ==== */
-const affairsSorted = AFFAIRS.slice().sort((a,b) => b.date.localeCompare(a.date));
+/* ==== 时政要闻：严格截至存档日，按发布时间取最新4条 ==== */
+const affairsSorted = AFFAIRS.filter(a => a.date <= todayStamp).sort((a,b) => b.date.localeCompare(a.date));
 // 每天从最新 8 条里按日期滑动取 4 条，保证每日组合不同、内容换代不重复
 const affairsPool = affairsSorted.slice(0, Math.min(8, affairsSorted.length));
 const affairsStep = (d - 1) % Math.max(1, affairsPool.length - 3);
-const affairsTop = [0,1,2,3].map(k => affairsPool[(affairsStep + k) % affairsPool.length]);
+const affairsTop = affairsPool.length <= 4
+  ? affairsPool.slice(0, 4)
+  : [0,1,2,3].map(k => affairsPool[affairsStep + k]);
 const AFFAIRS_CAT = { speech:'最新讲话', meeting:'会议决议', media:'权威媒体', current:'时事热点' };
 const AFFAIRS_COLOR = { speech:'#9c1c1c', meeting:'#8e44ad', media:'#b8912f', current:'#2c5d8f' };
 const affairsHtml = affairsTop.map(a => `
@@ -78,24 +102,25 @@ const affairsHtml = affairsTop.map(a => `
     <a class="doc-link" href="${esc(a.link.url)}" target="_blank" rel="noopener">${esc(a.link.label)} ↗</a>
   </div>`).join('');
 
-const LEVEL_NAME = { 1: '一级·中共中央/国务院', 2: '二级·中央部委', 3: '三级·省级政府', 4: '参考·权威媒体' };
+const LEVEL_NAME = { 1: '中央级·中共中央/国务院及部委', 2: '省级·北京市委市政府及部门' };
 
 /* ==== 主题/精神分布统计（用于推送概览） ==== */
 const themeStat = THEMES.map(t => ({
   name: t.name,
-  value: MATERIALS.filter(mm => (MATERIAL_TAGS[mm.id]?.themes || []).includes(t.key)).length +
-         AFFAIRS.filter(aa => (AFFAIR_TAGS[aa.id]?.themes || []).includes(t.key)).length
+  value: visibleDocs.filter(mm => (MATERIAL_TAGS[mm.id]?.themes || []).includes(t.key)).length +
+         affairsSorted.filter(aa => (AFFAIR_TAGS[aa.id]?.themes || []).includes(t.key)).length
 })).sort((a,b) => b.value - a.value);
 const spiritStat = SPIRITS.map(sp => ({
   name: sp.name,
-  value: MATERIALS.filter(mm => (MATERIAL_TAGS[mm.id]?.spirits || []).includes(sp.key)).length +
-         AFFAIRS.filter(aa => (AFFAIR_TAGS[aa.id]?.spirits || []).includes(sp.key)).length
+  value: visibleDocs.filter(mm => (MATERIAL_TAGS[mm.id]?.spirits || []).includes(sp.key)).length +
+         affairsSorted.filter(aa => (AFFAIR_TAGS[aa.id]?.spirits || []).includes(sp.key)).length
 })).sort((a,b) => b.value - a.value);
 const themeStatHtml = themeStat.map(t => `<span class="stat-chip">${esc(t.name)} <b>${t.value}</b></span>`).join('');
 const spiritStatHtml = spiritStat.map(sp => `<span class="stat-chip purple">${esc(sp.name)} <b>${sp.value}</b></span>`).join('');
 
 /* ==== 官网抓取台账卡片：让用户直接确认"确实抓了、确实更新了" ==== */
 const fetchCardHtml = (() => {
+  if (REPLAY) return `<div class="doc-overview">历史存档回放：<b>严格按截至 ${todayStamp} 的已入库公文、已发布时政、当日轮换金句/日课/热点词重建</b>，不含任何晚于该日的内容；在线完整版随时查阅最新动态。</div>`;
   if (!fetchInfo) return '<div class="doc-overview">本次未取得官网抓取台账，请查看脚本报错。</div>';
   const ok = fetchInfo.sources.filter(s => s.ok).length;
   const added = fetchInfo.added || { affairs: [], mil: [], bj: [] };
@@ -131,7 +156,7 @@ const docGroupsHtml = grouped.map(g => `
   </div>`).join('');
 
 const html = `<!DOCTYPE html>
-<!-- 作者：宇宇爱高高，创建时间：2026-11-19，自主设计，AI辅助编码 -->
+<!-- 作者：宇宇爱高高，自主设计，AI辅助编码 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -224,8 +249,8 @@ body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f2ec;c
 <div class="wrap">
   <div class="hd">
     <div class="kicker">北京军转干部申论考核复习 · ${esc(VERSION)}</div>
-    <h1>今日研学推送</h1>
-    <div class="date">${y}年${m}月${d}日 · ${week} · 第 ${d} 天</div>
+    <h1>${REPLAY ? '历史研学存档' : '今日研学推送'}</h1>
+    <div class="date">${y}年${m}月${d}日 · ${week} · ${REPLAY ? '截至当日内容快照' : `第 ${d} 天`}</div>
   </div>
 
   <div class="save-pdf-bar">
@@ -233,7 +258,7 @@ body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f2ec;c
   </div>
 
   <div class="card">
-    <h2>官网抓取与更新台账 · 今日实测</h2>
+    <h2>${REPLAY ? '历史存档口径说明 · 截至当日' : '官网抓取与更新台账 · 今日实测'}</h2>
     ${fetchCardHtml}
   </div>
 
@@ -247,13 +272,13 @@ body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f2ec;c
 
   <div class="card">
     <h2>时政要闻 · 最新讲话与会议精神</h2>
-    <div class="doc-overview">按发布时间取最新4条，涵盖习近平最新讲话、中央全会/人大决议、《求是》等权威媒体文章与重大时事，均附原文链接。</div>
+    <div class="doc-overview">截至 ${todayStamp}，按发布时间取最新 ${affairsTop.length} 条，涵盖习近平最新讲话、中央全会/人大决议、《求是》等权威媒体文章与重大时事，均附原文链接。</div>
     ${affairsHtml}
   </div>
 
   <div class="card">
     <h2>主题 · 精神分类速览</h2>
-    <div class="doc-overview">按8类政策主题与7类思想精神横向梳理，一份内容可兼具多个标签。</div>
+    <div class="doc-overview">截至 ${todayStamp}（公文 ${visibleDocs.length} 份、时政 ${affairsSorted.length} 条），按8类政策主题与7类思想精神横向梳理，一份内容可兼具多个标签。</div>
     <div style="font-size:12px;color:#7d1414;font-weight:700;margin:6px 0 4px">政策主题覆盖</div>
     <div>${themeStatHtml}</div>
     <div style="font-size:12px;color:#8e44ad;font-weight:700;margin:12px 0 4px">思想精神频次</div>
@@ -262,7 +287,7 @@ body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f2ec;c
 
   <div class="card">
     <h2>今日新增政策 · 官方原文</h2>
-    <div class="doc-overview">每天一张新报纸：本栏只展示<b>今日（${todayStamp}）新入库</b>的政策，共 ${allDocs.length} 份。往期公文不再重复推送，请在网页「站内搜索」或「五位一体材料库」中查阅全部历史文件。</div>
+    <div class="doc-overview">${REPLAY ? '截至当日快照：' : '每天一张新报纸：'}本栏展示<b>当日（${todayStamp}）新入库</b>的政策，共 ${allDocs.length} 份；截至当日材料库累计 <b>${visibleDocs.length}</b> 份。往期公文请在网页「站内搜索」或「五位一体材料库」中查阅。</div>
     ${allDocs.length ? docGroupsHtml : '<div class="doc-empty" style="text-align:center;padding:26px 12px;color:#888;font-size:13px;line-height:1.9">📭 今日暂无新入库政策。<br>金句、日课、时政、热点词照常更新；<br>全部历史公文请通过网页「站内搜索」或「材料库」查阅。</div>'}
   </div>
 
@@ -289,7 +314,7 @@ body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f2ec;c
 
   <div class="card">
     <h2>军旅经历 · 申论转化示例</h2>
-    <div class="doc-overview">把部队真实经历转化为阅卷认可的论证语言：场景 → 转化角度 → 可用分论点 → 示范句。共 ${MIL_CASES.length} 例，不涉及暂停更新的考题部分。</div>
+    <div class="doc-overview">把部队真实经历转化为阅卷认可的论证语言：场景 → 转化角度 → 可用分论点 → 示范句。共 ${MIL_CASES.length} 例，军转干部差异化备考专用。</div>
     ${MIL_CASES.map(c => `
       <div class="mil-case">
         <div class="mc-scene">军营场景｜${esc(c.scene)}</div>
@@ -316,9 +341,10 @@ body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f2ec;c
 const out = path.join(base, '今日推送_' + y + '-' + String(m).padStart(2,'0') + '-' + String(d).padStart(2,'0') + '.html');
 fs.writeFileSync(out, html, 'utf8');
 console.log('已生成:', out);
-console.log('今日新增政策:', allDocs.length, '份（其余历史公文改由站内搜索查阅）');
-console.log('材料库总数:', MATERIALS.length, '份');
+console.log(`${REPLAY ? '当日' : '今日'}新增政策:`, allDocs.length, '份（其余历史公文改由站内搜索查阅）');
+console.log('截至当日可见公文:', visibleDocs.length, '份；可见时政:', affairsSorted.length, '条');
 grouped.forEach(g => console.log('  ' + g.name + ': ' + g.docs.length + ' 份'));
+if (REPLAY) { console.log('历史存档回放完成（不执行归档重建、PDF、同步与线上校验）'); process.exit(0); }
 
 /* ==== 重建推送归档清单：扫描目录内所有 今日推送_YYYY-MM-DD.html ==== */
 const PUSH_PREFIX = '今日推送_';
