@@ -223,8 +223,14 @@ async function main() {
   };
   // 已入库公文按书名号内的文件名称去重（防止"关于印发《XX》的通知"换个标题重复进候选）
   const docCore = t => { const m = String(t || '').match(/《([^》]{4,})》/); return m ? normTitle(m[1]) : ''; };
-  const existingDocs = new Set(data.MATERIALS.map(m => docCore(m.title)).filter(x => x.length >= 6));
-  const isDupDoc = t => { const c = docCore(t); return c.length >= 6 && existingDocs.has(c); };
+  const existingDocs = new Set(data.MATERIALS.flatMap(m => [docCore(m.title), normTitle(m.title)]).filter(x => x.length >= 6));
+  const isDupDoc = t => {
+    const c = docCore(t), n = normTitle(t);
+    if (c.length >= 6 && existingDocs.has(c)) return true;
+    if (n.length >= 10 && existingDocs.has(n)) return true;
+    for (const e of existingDocs) if (e.length >= 12 && n.includes(e)) return true;
+    return false;
+  };
   const existingAffairs = new Set(data.AFFAIRS.flatMap(a => [normTitle(a.title), mainNorm(a.title)]));
   const existingMil = new Set(data.MIL_DATA.map(a => normTitle(a.title)));
   const existingBj = new Set(data.BJ_DATA.map(a => normTitle(a.title)));
