@@ -144,6 +144,23 @@ async function checkOnce(round) {
   else if (psh.text.length !== localPush.length) fails.push(`线上今日推送大小 ${psh.text.length}，本地 ${localPush.length}`);
   else info.push(`今日推送 ${localPush.length} 字节一致`);
 
+  // 4b) 历史存档抽检：最近3个历史推送必须字节一致、无失效链接、时政日期不越界
+  const histDates = localArchive.PUSH_ARCHIVE.map(a => a.date).filter(d => d !== today).slice(0, 3);
+  if (histDates.length) {
+    for (const hd of histDates) {
+      const hf = `今日推送_${hd}.html`;
+      const local = fs.readFileSync(path.join(base, hf), 'utf8');
+      const r = await getText(`${SITE}/${encodeURIComponent(hf)}?v=${stamp}`);
+      if (r.status !== 200) fails.push(`线上历史存档 ${hd} HTTP ${r.status}`);
+      else if (r.text.length !== local.length) fails.push(`线上历史存档 ${hd} 大小 ${r.text.length}，本地 ${local.length}`);
+      if (local.includes('a56f8f2d42187ca60')) fails.push(`历史存档 ${hd} 仍含失效 sharecode 链接`);
+      const afDates = [...local.matchAll(/<span class="af-date">(\d{4}-\d{2}-\d{2})<\/span>/g)].map(m => m[1]);
+      const over = afDates.filter(d => d > hd);
+      if (over.length) fails.push(`历史存档 ${hd} 时政日期越界: ${over.join(',')}`);
+    }
+    info.push(`历史存档抽检 ${histDates.length} 份（${histDates.join('/')}）字节一致、时政日期不越界`);
+  }
+
   // 5) 首页
   const idx = await getText(`${SITE}/?v=${stamp}`);
   if (idx.status !== 200) fails.push(`线上首页 HTTP ${idx.status}`);
