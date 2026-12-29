@@ -202,7 +202,7 @@ async function main() {
     return sandbox;
   };
   const data = load(['MATERIALS', 'AFFAIRS', 'AFFAIR_TAGS', 'MIL_DATA', 'BJ_DATA']);
-  const normTitle = t => String(t || '').replace(/[^\u4e00-\u9fa9a-zA-Z0-9]/g, '').toLowerCase();
+  const normTitle = t => String(t || '').replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g, '').toLowerCase();
   const mainNorm = t => normTitle(String(t || '').split(/[——:：|]/)[0].replace(/^新华述评《|《|》$/g, ''));
   const isDupTitle = (title, set) => {
     const n = normTitle(title);
@@ -216,6 +216,10 @@ async function main() {
     }
     return false;
   };
+  // 已入库公文按书名号内的文件名称去重（防止"关于印发《XX》的通知"换个标题重复进候选）
+  const docCore = t => { const m = String(t || '').match(/《([^》]{4,})》/); return m ? normTitle(m[1]) : ''; };
+  const existingDocs = new Set(data.MATERIALS.map(m => docCore(m.title)).filter(x => x.length >= 6));
+  const isDupDoc = t => { const c = docCore(t); return c.length >= 6 && existingDocs.has(c); };
   const existingAffairs = new Set(data.AFFAIRS.flatMap(a => [normTitle(a.title), mainNorm(a.title)]));
   const existingMil = new Set(data.MIL_DATA.map(a => normTitle(a.title)));
   const existingBj = new Set(data.BJ_DATA.map(a => normTitle(a.title)));
@@ -255,9 +259,12 @@ async function main() {
   );
 
   // ---- 1) 政策候选池（供 update_policy.js 核实后入库，过滤区级与事务性通知）----
+  // 事务性/办事类通知不进候选（公示、遴选、征集、项目指南、名单类等）
+  const POLICY_NOISE = /公示|申报|名录|赛事|运动员|技术等级|指南|遴选|认定|复核|征集|揭榜|招标|采购|名单|制氧机|工伤|年检|备案/;
   const policyCandidates = items.filter(x =>
-    x.kind === 'policy' && x.date >= daysAgo(5) && !isDupTitle(x.title, existingMaterials) &&
-    !DISTRICT.test(x.title) && !/公示|申报|名录|赛事|运动员|技术等级|指南/.test(x.title)
+    x.kind === 'policy' && x.date >= daysAgo(5) &&
+    !isDupTitle(x.title, existingMaterials) && !isDupDoc(x.title) &&
+    !DISTRICT.test(x.title) && !POLICY_NOISE.test(x.title)
   ).slice(0, 12);
   for (const c of policyCandidates.slice(0, 6)) c.excerpt = await getExcerpt(c.url);
   ledger.policyCandidates = policyCandidates.map(c => ({

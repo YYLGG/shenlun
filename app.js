@@ -49,8 +49,8 @@ function dateInfo() {
 
 /* ---------- 视图切换 ---------- */
 function switchView(view, record = true) {
-  // 校验视图合法性，已关闭栏目与非法视图统一回退到导航中心
-  if (view === 'skills' || view === 'express' || !document.getElementById('view-' + view)) view = 'nav';
+  // 校验视图合法性，已关闭栏目与非法视图统一回退到今日概览
+  if (view === 'skills' || view === 'express' || !document.getElementById('view-' + view)) view = 'home';
   $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
   $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === view));
   // 返回上层面包屑：导航中心页隐藏，其余显示当前栏目名
@@ -80,8 +80,8 @@ function switchView(view, record = true) {
 /* ---------- 从地址栏恢复视图（支持刷新/返回/外链回来） ---------- */
 function viewFromHash() {
   const raw = (location.hash || '').replace(/^#\/?/, '');
-  if (raw === 'skills' || raw === 'express') return 'nav';
-  return document.getElementById('view-' + raw) ? raw : 'nav';
+  if (raw === 'skills' || raw === 'express') return 'home';
+  return document.getElementById('view-' + raw) ? raw : 'home';
 }
 function initHashNav() {
   // 首次进入：按地址栏 hash 定位栏目

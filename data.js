@@ -2784,18 +2784,6 @@ const AFFAIRS = [
     link: { url: 'https://www.news.cn/world/20261116/2da9c629eb8a466ca08a1c7524896eae/c.html', label: '新华网·政论全文' }
   },
   {
-    id: 'a02', cat: 'media', level: 2,
-    title: '人民日报"天天学习·中南海月刊"（2026.10）',
-    org: '人民网 / 人民日报', date: '2026-11-06',
-    points: [
-      '梳理10月总书记重要活动与讲话：全国卫生与健康大会"六个能力"建设健康中国。',
-      '纪念红军长征胜利90周年，阐述"五个必须"与伟大长征精神。',
-      '习近平致信强调践行共商共建共享的全球治理观，落实全球治理倡议。'
-    ],
-    use: '人民日报对中央精神的权威解读，金句密集；党建、健康中国、长征精神、全球治理主题的时政补充。',
-    link: { url: 'https://politics.people.com.cn/n1/2026/1106/c461001-40829031.html', label: '人民网·月刊全文' }
-  },
-  {
     id: 'a03', cat: 'media', level: 2,
     title: '中国青年网"天天学习·中南海月刊"（2026.10）',
     org: '中国青年网', date: '2026-11-06',
@@ -3515,7 +3503,6 @@ const AFFAIR_TAGS = {
   m03: { themes:['economy','people'],     spirits:['system','people'] },
   m04: { themes:['economy'],              spirits:['system','problem'] },
   a01: { themes:['reform'],               spirits:['open','system'] },
-  a02: { themes:['people','party'],       spirits:['people','struggle'] },
   a03: { themes:['people','safe'],        spirits:['people','system'] },
   a04: { themes:['eco','party'],          spirits:['system','rule'] },
   c04: { themes:['party','safe'],         spirits:['people','system','struggle','rule'] },
@@ -3918,6 +3905,20 @@ const BJ_DATA = [
     use: "可用于首都\"四个中心\"建设、超大城市治理、京津冀协同与民生保障等北京特色主题，作为本地最新政策与实践论据；引用请以官方原文为准。",
     link: { url: "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261225_5017875.html", label: '北京市政府·原文' }
   },
+  {
+    id: 'bj17', level: '首都动态', tag: '北京市情', date: '2026-12-25',
+    title: "北京市规划和自然资源委员会关于进一步做好本市建设工程档案管理工作的通知",
+    points: ["落实建设工程档案同步归档工程建设单位应当根据工程建设进度及时收集、整理建设工程各环节文件材料，确保归档进度与工程建设进度同步，并定期督促、查验勘察、设计、施工、监理等有关单位建设工程文件材料收集、整理和归档情况。"],
+    use: "可用于首都\"四个中心\"建设、超大城市治理、京津冀协同与民生保障等北京特色主题，作为本地最新政策与实践论据；引用请以官方原文为准。",
+    link: { url: "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261225_5016718.html", label: '北京市政府·原文' }
+  },
+  {
+    id: 'bj18', level: '首都动态', tag: '北京市情', date: '2026-12-24',
+    title: "北京市经济和信息化局关于征集中小企业服务机构的通知",
+    points: ["各有关单位：为满足新形势下中小企业发展需求，扩充中小企业服务资源池，丰富中小企业服务券服务产品供给，现开展服务机构征集工作。"],
+    use: "可用于首都\"四个中心\"建设、超大城市治理、京津冀协同与民生保障等北京特色主题，作为本地最新政策与实践论据；引用请以官方原文为准。",
+    link: { url: "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261224_5015102.html", label: '北京市政府·原文' }
+  }
 ];
 
 /* ================= 规范表达与句式库 ================= */
