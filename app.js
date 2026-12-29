@@ -20,9 +20,14 @@ const state = {
   affairsCat: 'all',
   affairsRange: 'all',
   dateFilter: 'all',
+  hideRoutine: true,
+  pushMode: 'day',
   themeSel: null,
   spiritSel: null
 };
+/* 事务性/征求意见类通知：申论备考价值低，默认可一键隐藏并在排序中降权 */
+const ROUTINE_RE = /征求意见|公开征集|名单|公示|揭榜|技术等级|运动员|需求清单|任免|贺电|致慰问电/;
+const isRoutineDoc = m => ROUTINE_RE.test(m.title || '');
 
 /* 合并原热点词与扩充关键词（按名称去重，扩充词补入） */
 const ALL_WORDS = (() => {
@@ -162,15 +167,17 @@ function pulseHtml() {
   const L = (typeof FETCH_LEDGER !== 'undefined') ? FETCH_LEDGER : null;
   if (!L) return '<div style="font-size:13px;color:#888">暂无官网抓取台账，请检查每日抓取脚本是否执行。</div>';
   const ok = (L.sources || []).filter(s => s.ok).length;
+  const failed = (L.sources || []).filter(s => !s.ok);
   const add = L.added || { affairs: [], mil: [], bj: [] };
   const latestAffair = AFFAIRS.slice().sort((a, b) => b.date.localeCompare(a.date))[0];
   const rows = (L.sources || []).map(s =>
-    `<span class="pulse-src ${s.ok ? 'ok' : 'bad'}">${s.name}<b>${s.ok ? '近7日 ' + s.recent + ' 条' : '失败'}</b></span>`).join('');
+    `<span class="pulse-src ${s.ok ? 'ok' : 'bad'}">${s.name}<b>${s.ok ? '近7日 ' + s.recent + ' 条' : '抓取失败：' + (s.error || '未知原因')}</b></span>`).join('');
   return `
     <div class="pulse-hd">
       <div><span class="pulse-dot"></span><b>每日官网抓取与更新态势</b><span class="pulse-time">${L.fetchedAt || L.date}（北京时间）</span></div>
-      <span class="pulse-badge">${ok}/${(L.sources || []).length} 官方源实测成功</span>
+      <span class="pulse-badge" style="${failed.length ? 'background:#fbeeec;color:#9c1c1c;border-color:#f0d5d2' : ''}">${ok}/${(L.sources || []).length} 官方源实测成功${failed.length ? ' · ' + failed.length + ' 源失败' : ''}</span>
     </div>
+    ${failed.length ? `<div class="notice-bar" style="margin-bottom:12px;border-left-color:#9c1c1c"><span>⚠ 本次有 <b>${failed.length}</b> 个官方源抓取失败：${failed.map(s => s.name).join('、')}。对应栏目可能未更新，请核对下方失败原因。</span></div>` : ''}
     <div class="pulse-metrics">
       <div class="pm"><span class="pm-n">${add.affairs.length}</span><span class="pm-l">今日新增时政</span></div>
       <div class="pm"><span class="pm-n">${(L.policyCandidates || []).length}</span><span class="pm-l">政策核实候选</span></div>
@@ -325,11 +332,17 @@ function initLibrary() {
   $('#dateFilter').addEventListener('change', e => { state.dateFilter = e.target.value; renderMaterials(); });
   $('#searchInput').addEventListener('input', e => { state.keyword = e.target.value.trim(); renderMaterials(); });
   $('#prioritySort').addEventListener('change', e => { state.prioritySort = e.target.checked; renderMaterials(); });
+  const hideRoutine = $('#hideRoutine');
+  if (hideRoutine) {
+    hideRoutine.checked = state.hideRoutine;
+    hideRoutine.addEventListener('change', e => { state.hideRoutine = e.target.checked; renderMaterials(); });
+  }
   $('#resetFilter').addEventListener('click', () => {
     state.domain = 'all'; state.level = 'all'; state.type = 'all'; state.dateFilter = 'all';
-    state.keyword = ''; state.prioritySort = true;
+    state.keyword = ''; state.prioritySort = true; state.hideRoutine = true;
     $('#levelFilter').value = 'all'; $('#typeFilter').value = 'all'; $('#dateFilter').value = 'all';
     $('#searchInput').value = ''; $('#prioritySort').checked = true;
+    if (hideRoutine) hideRoutine.checked = true;
     renderDomainTabs(); renderMaterials();
   });
   renderMaterials();
@@ -349,7 +362,9 @@ function renderDomainTabs() {
 }
 
 function renderMaterials() {
+  const routineTotal = MATERIALS.filter(isRoutineDoc).length;
   let list = MATERIALS.filter(m => {
+    if (state.hideRoutine && isRoutineDoc(m)) return false;
     if (state.domain !== 'all' && m.domain !== state.domain) return false;
     if (state.level !== 'all' && String(m.level) !== state.level) return false;
     if (state.type !== 'all' && m.type !== state.type) return false;
@@ -361,9 +376,9 @@ function renderMaterials() {
   });
 
   if (state.prioritySort) {
-    list.sort((a, b) => a.level - b.level || b.date.localeCompare(a.date));
+    list.sort((a, b) => (isRoutineDoc(a) - isRoutineDoc(b)) || a.level - b.level || b.date.localeCompare(a.date));
   } else {
-    list.sort((a, b) => b.date.localeCompare(a.date));
+    list.sort((a, b) => (isRoutineDoc(a) - isRoutineDoc(b)) || b.date.localeCompare(a.date));
   }
 
   if (state.dateFilter !== 'all') {
@@ -371,7 +386,8 @@ function renderMaterials() {
     list = list.filter(m => m.date >= cutoff);
   }
 
-  $('#resultMeta').textContent = `共 ${list.length} 份材料 · 含答题语言转化卡 ${list.filter(m => m.card).length} 份` +
+  $('#resultMeta').textContent = `显示 ${list.length} / ${MATERIALS.length} 份材料 · 含答题语言转化卡 ${list.filter(m => m.card).length} 份` +
+    (state.hideRoutine ? ` · 已隐藏 ${routineTotal} 份事务性/征求意见通知` : '') +
     (state.prioritySort ? ' · 已按来源优先级排序（上级在先）' : ' · 按发布时间排序');
 
   const container = $('#materialList');
@@ -852,7 +868,7 @@ const NAV_GROUPS = [
     { view: 'bj', name: '北京市情专题', icon: '▣', color: '#2c5d8f', count: BJ_DATA.length + ' 条', desc: '四个中心、十五五规划、接诉即办、七有五性、京津冀协同与首都最新动态。' }
   ]},
   { el: '#navGroup3', items: [
-    { view: 'study', name: '纲要·问答日课', icon: '◷', color: '#3a7d55', count: (OUTLINE_DAYS.length + QA_DAYS.length) + ' 课', desc: '《学习纲要2023版》与《学习问答》按月循环，每天学一点。' },
+    { view: 'study', name: '纲要·问答日课', icon: '◷', color: '#3a7d55', count: (OUTLINE_DAYS.length + QA_DAYS.length) + ' 课', desc: '《学习纲要2023版》与《学习问答》原著＋2026时政拓展，31天一轮不重复。' },
     { view: 'about', name: '使用说明', icon: 'ⓘ', color: '#5d6d7e', count: '', desc: '资料定位、来源与优先级规则、军转申论重点掌握清单。' }
   ]}
 ];
@@ -924,7 +940,7 @@ function initNavCenter() {
         btn.classList.add('active');
         searchMode = btn.dataset.mode;
         input.placeholder = searchMode === 'site'
-          ? '搜索本网页已发布的内容：栏目、热点词、政策文件、时政要闻…（如：新质生产力、APEC、就业）'
+          ? '搜索本网页已发布的内容：栏目、热点词、政策文件、时政要闻…（如：十五五、新质生产力、就业、双拥）'
           : '输入关键词，按回车全网搜索（如：2026年北京市军转安置政策）';
         if (webTip) webTip.classList.toggle('show', searchMode === 'web');
         results.classList.remove('show'); results.innerHTML = '';
@@ -992,35 +1008,67 @@ function initPush() {
   const meta = $('#pushMeta');
   if (!list) return;
   const archive = (typeof PUSH_ARCHIVE !== 'undefined' && Array.isArray(PUSH_ARCHIVE)) ? PUSH_ARCHIVE : [];
-  // 动态提取当前页面的分享码，拼到推送链接；本地打开时无分享码则留空
-  const sc = new URLSearchParams(location.search).get('sharecode');
-  const suffix = sc ? ('?sharecode=' + encodeURIComponent(sc)) : '';
-  if (meta) meta.innerHTML = `共 <b>${archive.length}</b> 份存档 · 每天 12:00 自动新增 · 点击卡片查看当日完整推送`;
+  const modeBar = $('#pushModeBar');
+  if (modeBar) {
+    modeBar.querySelectorAll('button').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.pushmode === state.pushMode);
+      btn.addEventListener('click', () => {
+        state.pushMode = btn.dataset.pushmode;
+        modeBar.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderPushArchive();
+      });
+    });
+  }
+  renderPushArchive();
+}
+
+function renderPushArchive() {
+  const list = $('#pushArchiveList');
+  const meta = $('#pushMeta');
+  const archive = (typeof PUSH_ARCHIVE !== 'undefined' && Array.isArray(PUSH_ARCHIVE)) ? PUSH_ARCHIVE : [];
+  if (meta) meta.innerHTML = `共 <b>${archive.length}</b> 份存档 · 每天 12:00 自动新增 · 每份严格显示截至当日的内容`;
   if (!archive.length) {
-    list.innerHTML = '<div class="notice-bar" style="margin-top:14px">暂无存档，明天 12:00 首份推送生成后将自动出现在这里。</div>';
+    list.innerHTML = '<div class="notice-bar" style="margin-top:14px">暂无存档，推送生成后将自动出现在这里。</div>';
     return;
   }
-  list.innerHTML = archive.map((a, i) => {
+  const today = (typeof dateInfo === 'function') ? dateInfo() : null;
+  const cardHtml = (a, i) => {
     const tag = i === 0 ? '<span class="pa-new">最新</span>' : '';
-    const today = (typeof dateInfo === 'function') ? dateInfo() : null;
     const isToday = today && `${today.y}-${String(today.m).padStart(2,'0')}-${String(today.d).padStart(2,'0')}` === a.date;
     const pdfFile = a.file.replace(/\.html$/, '.pdf');
-    const openUrl = a.file + suffix;
-    return `<div class="push-card${isToday ? ' is-today' : ''}" role="link" tabindex="0" data-open="${openUrl}">
+    return `<div class="push-card${isToday ? ' is-today' : ''}" role="link" tabindex="0" data-open="${encodeURIComponent(a.file)}">
       <div class="pa-date">
         <div class="pa-day">${a.d}</div>
         <div class="pa-ym">${a.y}.${String(a.m).padStart(2,'0')}</div>
       </div>
       <div class="pa-body">
         <div class="pa-title">${a.label}${tag}${isToday ? '<span class="pa-today">今天</span>' : ''}</div>
-        <div class="pa-desc">当日金句 · 理论日课 · 时政要闻 · 当日新增政策 · 热点词，一键回顾</div>
+        <div class="pa-desc">当日金句 · 理论日课 · 截至当日时政要闻 · 当日新增政策 · 热点词</div>
       </div>
       <div class="pa-open">
         <span>查看推送 ↗</span>
         <a class="pa-pdf" href="${pdfFile}" download title="下载本期 PDF" aria-label="下载 PDF">📄 下载PDF</a>
       </div>
     </div>`;
-  }).join('');
+  };
+  if (state.pushMode === 'week') {
+    const groups = new Map();
+    archive.forEach((a, i) => {
+      const dt = new Date(a.y, a.m - 1, a.d);
+      dt.setDate(dt.getDate() - ((dt.getDay() + 6) % 7)); // 周一
+      const key = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push({ a, i });
+    });
+    list.innerHTML = Array.from(groups.entries()).map(([key, arr]) => `
+      <div class="week-block">
+        <div class="week-hd">${key} 起当周 · <b>${arr.length}</b> 份推送</div>
+        ${arr.map(x => cardHtml(x.a, x.i)).join('')}
+      </div>`).join('');
+  } else {
+    list.innerHTML = archive.map(cardHtml).join('');
+  }
   // 卡片整体点击/回车打开推送；点击 PDF 下载按钮时不触发（download 链接本身不冒泡干扰）
   list.querySelectorAll('.push-card').forEach(card => {
     const open = () => { const u = card.getAttribute('data-open'); if (u) window.open(u, '_blank', 'noopener'); };
@@ -1067,12 +1115,8 @@ function toggleProgress(kind, id) {
 }
 
 /* ---------- 军转特色 & 北京市情 ---------- */
-function renderSpecialList(container, items, isBJ) {
-  const box = $(container);
-  if (!box) return;
-  box.className = 'panel mt special-list';
-  box.innerHTML = items.map(x => `
-    <div class="special-card${isBJ ? ' bj' : ''}" data-id="${x.id}">
+function specialCardHtml(x, isBJ) {
+  return `<div class="special-card${isBJ ? ' bj' : ''}" data-id="${x.id}">
       <div class="sc-head">
         <span class="sc-level">${x.level}</span>
         <span class="sc-tag">${x.tag}</span>
@@ -1082,19 +1126,45 @@ function renderSpecialList(container, items, isBJ) {
       <div class="mc-points executive">${x.points.map(p => '· ' + p).join('<br>')}</div>
       <div class="sc-use"><b>申论应用：</b>${x.use}</div>
       <a class="sc-link" href="${x.link.url}" target="_blank" rel="noopener">${x.link.label} ↗</a>
-    </div>`).join('');
+    </div>`;
+}
+function renderSpecialList(container, items, isBJ) {
+  const box = $(container);
+  if (!box) return;
+  box.className = 'panel mt special-list';
+  box.innerHTML = items.map(x => specialCardHtml(x, isBJ)).join('');
 }
 function initMil() {
-  renderSpecialList('#milList', MIL_DATA, false);
   const box = $('#milList');
   if (!box) return;
-  // 军旅经历→申论案例转化示例
+  box.className = 'panel mt special-list';
+  const groups = [
+    { name: '政策法规与权益保障', desc: '退役军人保障法、安置条例、双拥优待与强军思想', match: t => /权益保障|安置政策|双拥工作|服务保障/.test(t) },
+    { name: '北京军转安置考情', desc: '统考笔试、直通安置、双选面试、名额岗位与成绩公示', match: t => /考情|双选面试|名额岗位|成绩公示/.test(t) },
+    { name: '军转要闻与国防建设', desc: '官网每日抓取的军转动态、国防现代化与安全主题', match: () => true }
+  ];
+  const sorted = (MIL_DATA || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+  const used = new Set();
+  box.innerHTML = groups.map(g => {
+    const arr = sorted.filter(x => !used.has(x.id) && g.match(x.tag || ''));
+    arr.forEach(x => used.add(x.id));
+    return `<div class="spec-group"><div class="spec-group-hd"><b>${g.name}</b><span>${arr.length} 条 · ${g.desc}</span></div>${arr.map(x => specialCardHtml(x, false)).join('')}</div>`;
+  }).join('');
   if (typeof MIL_CASES !== 'undefined') {
     box.insertAdjacentHTML('beforeend', '<div class="panel mt" style="border-left:4px solid #9c1c1c"><div style="font-size:15px;font-weight:700;color:#7d1414;margin-bottom:4px">军旅经历 · 申论转化示例</div><div style="font-size:12px;color:#888;margin-bottom:12px">把部队真实经历转化为阅卷认可的论证语言：场景 → 转化角度 → 可用分论点 → 示范句。</div>' +
       MIL_CASES.map(c => '<div class="special-card" style="margin-bottom:10px"><div class="sc-title">' + c.scene + '</div><div class="mc-points executive">· 转化角度：' + c.transfer + '<br>· 可用分论点：' + c.thesis + '<br>· 示范句：' + c.demo + '</div><div class="sc-use"><b>适用主题：</b>' + c.tags + '</div></div>').join('') + '</div>');
   }
 }
-function initBj() { renderSpecialList('#bjList', BJ_DATA, true); }
+function initBj() {
+  renderSpecialList('#bjList', BJ_DATA, true);
+  const box = $('#bjList');
+  if (!box) return;
+  const di = (typeof dateInfo === 'function') ? dateInfo() : { y: new Date().getFullYear(), m: new Date().getMonth() + 1 };
+  const monthPrefix = `${di.y}-${String(di.m).padStart(2, '0')}`;
+  const latest = MATERIALS.filter(m => m.level === 2 && (/北京/.test(m.title + m.org) || /北京/.test(m.link && m.link.label || '')) && m.date.startsWith(monthPrefix))
+    .sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
+  box.insertAdjacentHTML('beforebegin', `<div class="panel" style="margin-top:14px;border-left:4px solid #2c5d8f"><div style="font-size:15px;font-weight:700;color:#2c5d8f;margin-bottom:4px">本月北京新政策 · 与材料库实时联动</div><div style="font-size:12px;color:#888;margin-bottom:10px">${di.y}年${di.m}月已入库的北京市级公文，可直接作为本地化论据与政策依据。</div>${latest.length ? latest.map(m => `<div class="duo-card bj" style="margin-bottom:8px;cursor:default"><div class="duo-meta"><span>${m.type}</span><span>${m.date}</span></div><div class="duo-title">${m.title}</div><a class="sc-link" href="${m.link.url}" target="_blank" rel="noopener">${m.link.label} ↗</a></div>`).join('') : '<div style="font-size:12px;color:#888">本月暂无新入库北京市级公文。</div>'}</div>`);
+}
 
 /* ---------- 政策时间轴 ---------- */
 function initTimeline() {
