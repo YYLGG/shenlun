@@ -174,8 +174,8 @@ function insertBeforeClose(src, decl, addition) {
 }
 function lit(v) { return JSON.stringify(String(v)); }
 
-const NEWS_NOISE = /【视频】|视频|图集|独家|快讯|讣告|任免|人事|唁电|悼念|逝世|运动会|球赛|旅游推介/;
-const HIGH_VALUE = /习近平|李强|赵乐际|王沪宁|蔡奇|丁薛祥|李希|中共中央|政治局|全会|国务院|人大|政协|规划|十五五|新质生产力|高质量|就业|民生|教育|科技|生态|绿色|改革|开放|安全|国防|军队|退役军人|双拥|安置|接诉即办|京津冀|首都|医疗|养老|乡村|人工智能|八项规定|全面从严治党/;
+const NEWS_NOISE = /【视频】|视频|图集|独家|快讯|讣告|任免|人事|唁电|悼念|逝世|运动会|球赛|旅游推介|主席会议|党组|分党组|离退休|老干部|考核|督查/;
+const HIGH_VALUE = /习近平|李强|赵乐际|王沪宁|蔡奇|丁薛祥|李希|中共中央|政治局|全会|国务院|人大|规划|十五五|新质生产力|高质量|就业|民生|教育|科技|生态|绿色|改革|开放|安全|国防|军队|退役军人|双拥|安置|接诉即办|京津冀|首都|医疗|养老|乡村|人工智能|八项规定|全面从严治党/;
 const MIL_KW = /退役军人|移交安置|安置|双拥|拥军|优抚|英烈|国防|强军|军队|服兵役|军转|烈士/;
 const BJ_KW = /十五五|接诉即办|京津冀|疏解|非首都功能|科技创新中心|城市更新|七有|五性|首都|数智北京|北京|就业|民生|教育|医疗|养老|绿色低碳|人工智能/;
 
@@ -276,7 +276,7 @@ async function main() {
   // ---- 2) 时政要闻自动增量（近3日、官方链接、原文摘要）----
   const newsCands = items.filter(x =>
     x.kind === 'news' && x.date >= daysAgo(3) &&
-    !DISTRICT.test(x.title) && !/印发《|关于印发/.test(x.title) &&
+    !DISTRICT.test(x.title) && !/\/ywdt\/gqrd\//.test(x.url) && /市政协/.test(x.title) === false && !/印发《|关于印发/.test(x.title) &&
     !isDupTitle(x.title, existingAffairs) && !NEWS_NOISE.test(x.title) && HIGH_VALUE.test(x.title)
   );
   // 每天最多取 2 条北京市级动态，优先保证中央要闻与讲话不遗漏
@@ -325,7 +325,7 @@ async function main() {
   const bjCands = items.filter(x =>
     (x.sourceId === 'bj_policy' || x.sourceId === 'bj_news') && x.date >= daysAgo(7) &&
     !isDupTitle(x.title, existingBj) && !NEWS_NOISE.test(x.title) && BJ_KW.test(x.title) &&
-    !DISTRICT.test(x.title) && !/公示|申报|名录|技术等级|运动员|遴选|认定|复核|制氧机|工伤|项目指南|揭榜|征集|档案|储备|服务机构|需求清单|采购|招标|名单|奖励|清单/.test(x.title)
+    !DISTRICT.test(x.title) && !/\/ywdt\/gqrd\//.test(x.url) && !/市政协|主席会议/.test(x.title) && !/公示|申报|名录|技术等级|运动员|遴选|认定|复核|制氧机|工伤|项目指南|揭榜|征集|档案|储备|服务机构|需求清单|采购|招标|名单|奖励|清单|考核|年度/.test(x.title)
   ).slice(0, 6);
   let bjAdd = 0;
   const bjEntries = [];

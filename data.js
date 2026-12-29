@@ -3143,13 +3143,6 @@ const AFFAIRS = [
     link: { url: "https://www.gov.cn/yaowen/liebiao/202612/content_7089547.htm", label: "中国政府网·新华社原文" }
   },
   {
-    id: 'a14', cat: 'meeting', level: 2, date: '2026-12-29', org: '北京市人民政府',
-    title: "2026年市国动办全体会暨学习贯彻二十届五中全会精神辅导报告召开",
-    points: ["以更加昂扬的斗志，更加务实的作风，凝心聚力、真抓实干，奋力推动国防动员高质量发展，为实现建军一百年奋斗目标提供坚强支撑，以实际行动迎接党的二十一大胜利召开。"],
-    use: "可作为党的全面领导与政治建设主题的最新权威时政依据，用于背景引述、分论点佐证或开头点题；要点摘自官方原文，引用请以原文为准。",
-    link: { url: "https://www.beijing.gov.cn/ywdt/gzdt/202612/t20261229_5025971.html", label: '北京市政府·原文' }
-  },
-  {
     id: 'a15', cat: 'current', level: 2, date: '2026-12-28', org: '中国政府网',
     title: "李强会见越南总理黎明兴",
     points: ["12月28日，国务院总理李强在广西桂林会见来华出席澜沧江－湄公河合作第五次领导人会议的越南总理黎明兴。"],
@@ -3199,25 +3192,11 @@ const AFFAIRS = [
     link: { url: "https://www.beijing.gov.cn/ywdt/zybwdt/202612/t20261226_5019355.html", label: '北京市政府·原文' }
   },
   {
-    id: 'a26', cat: 'meeting', level: 2, date: '2026-12-26', org: '北京市人民政府',
-    title: "市政协党组召开扩大会议 传达学习市委十三届十次全会精神 邢善萍主持",
-    points: ["12月25日，市政协党组召开扩大会议，传达学习市委十三届十次全会精神。", "市政协党组书记邢善萍主持会议。"],
-    use: "可作为当前时政与首都发展主题的最新权威时政依据，用于背景引述、分论点佐证或开头点题；要点摘自官方原文，引用请以原文为准。",
-    link: { url: "https://www.beijing.gov.cn/ywdt/hyxx/szx/202612/t20261226_5019350.html", label: '北京市政府·原文' }
-  },
-  {
-    id: 'a27', cat: 'meeting', level: 2, date: '2026-12-26', org: '北京市人民政府',
-    title: "市政协召开主席会议 邢善萍参加",
-    points: ["12月25日，政协北京市第十四届委员会召开第四十五次主席会议。", "市政协党组书记邢善萍参加。"],
-    use: "可作为当前时政与首都发展主题的最新权威时政依据，用于背景引述、分论点佐证或开头点题；要点摘自官方原文，引用请以原文为准。",
-    link: { url: "https://www.beijing.gov.cn/ywdt/hyxx/szx/202612/t20261226_5019346.html", label: '北京市政府·原文' }
-  },
-  {
-    id: 'a28', cat: 'current', level: 2, date: '2026-12-29', org: '北京市人民政府',
-    title: "两大项目发布！东城科学教育、科技教育实验区建设再提速",
-    points: ["东城区将以本次研讨会为契机，持续推进科学教育实验区、科技教育实验区建设，用好揭榜挂帅解码古都·中轴行等项目抓手，引导教育工作者立足真问题、开展真探究、产出真成果，培育兼具创新能力与人文情怀的时代新人。"],
-    use: "可作为新质生产力与科技创新主题的最新权威时政依据，用于背景引述、分论点佐证或开头点题；要点摘自官方原文，引用请以原文为准。",
-    link: { url: "https://www.beijing.gov.cn/ywdt/gqrd/202612/t20261229_5026273.html", label: '北京市政府·原文' }
+    id: 'a26', cat: 'meeting', level: 2, date: '2026-12-29', org: '北京市人民政府',
+    title: "2026年市国动办全体会暨学习贯彻二十届五中全会精神辅导报告召开",
+    points: ["以更加昂扬的斗志，更加务实的作风，凝心聚力、真抓实干，奋力推动国防动员高质量发展，为实现建军一百年奋斗目标提供坚强支撑，以实际行动迎接党的二十一大胜利召开。"],
+    use: "可作为党的全面领导与政治建设主题的最新权威时政依据，用于背景引述、分论点佐证或开头点题；要点摘自官方原文，引用请以原文为准。",
+    link: { url: "https://www.beijing.gov.cn/ywdt/gzdt/202612/t20261229_5025971.html", label: '北京市政府·原文' }
   }
 ];
 
@@ -3491,7 +3470,7 @@ const MATERIAL_TAGS = {
   r15: { themes:['eco','people'], spirits:['problem','system','people'] },
   r16: { themes:['economy','reform'], spirits:['system','innov','open'] },
   r17: { themes:['people','edu'], spirits:['people','system'] },
-  r18: { themes:['eco','economy'], spirits:['system','rule','innov'] },
+  r18: { themes:['eco','economy'], spirits:['system','rule','innov'] }
 };
 
 /* 时政主题/精神标签映射 */
@@ -3546,7 +3525,6 @@ const AFFAIR_TAGS = {
   b14: { themes:['people','reform','safe'], spirits:['people','problem','rule'] },
   b15: { themes:['people','safe','party'], spirits:['people','system','struggle'] },
   b16: { themes:['party','people'], spirits:['people','system'] },
-  a14: { themes:["party","safe"], spirits:["struggle"] },
   a15: { themes:[], spirits:["open"] },
   a16: { themes:[], spirits:["open"] },
   a22: { themes:[], spirits:["open"] },
@@ -3555,9 +3533,7 @@ const AFFAIR_TAGS = {
   a23: { themes:["safe"], spirits:["open"] },
   a24: { themes:[], spirits:["rule"] },
   a25: { themes:["reform"], spirits:["innov","system"] },
-  a26: { themes:[], spirits:[] },
-  a27: { themes:[], spirits:[] },
-  a28: { themes:["innov","people","edu"], spirits:["people","innov","problem"] }
+  a26: { themes:["party","safe"], spirits:["struggle"] }
 };
 
 /* ---------- 扩充关键词（在原热点词基础上追加） ----------
@@ -3919,13 +3895,6 @@ const BJ_DATA = [
     points: ["12月21日，中国共产党北京市第十三届委员会第十次全体会议召开。", "全会深入学习贯彻党的二十届五中全会精神、中央经济工作会议精神，审议通过《中共北京市委贯彻〈中共中央关于持之以恒推进全面从严治党若干重大问题的决定〉的实施意见》，总结2026年工作，部署2027年任务。", "市委书记尹力代表市委常委会作工作报告，就《实施意见（讨论稿）》向全会作说明并讲话。"],
     use: "可用于首都\"四个中心\"建设、超大城市治理、京津冀协同与民生保障等北京特色主题，作为本地最新政策与实践论据；引用请以官方原文为准。",
     link: { url: "https://www.beijing.gov.cn/ywdt/hyxx/sw/202612/t20261222_5009099.html", label: '北京市政府·原文' }
-  },
-  {
-    id: 'bj18', level: '首都动态', tag: '北京市情', date: '2026-12-29',
-    title: "北京市教育委员会 北京市社会科学界联合会等部门关于开展北京市哲学社会科学研究基地2026年度考核的通知",
-    points: ["联系方式市教委联系人及电话：张 豫55530171市社科联市社科规划办联系人及电话：刘军64527738张娇娇64527172市教委科研管理平台技术支持电话：4008001636北京市教育委员会北京市社会科学界联合会北京市哲学社会科学规划办公室2026年12月25日。"],
-    use: "可用于首都\"四个中心\"建设、超大城市治理、京津冀协同与民生保障等北京特色主题，作为本地最新政策与实践论据；引用请以官方原文为准。",
-    link: { url: "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261229_5026118.html", label: '北京市政府·原文' }
   },
   {
     id: 'bj19', level: '首都动态', tag: '北京市情', date: '2026-12-29',

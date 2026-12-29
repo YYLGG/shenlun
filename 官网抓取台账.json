@@ -1,6 +1,6 @@
 {
   "date": "2026-12-29",
-  "fetchedAt": "2026-12-29 15:39:21",
+  "fetchedAt": "2026-12-29 15:43:43",
   "sources": [
     {
       "id": "gov_policy",
@@ -60,28 +60,17 @@
   "added": {
     "affairs": [
       {
-        "id": "a28",
+        "id": "a26",
         "date": "2026-12-29",
-        "title": "两大项目发布！东城科学教育、科技教育实验区建设再提速",
-        "url": "https://www.beijing.gov.cn/ywdt/gqrd/202612/t20261229_5026273.html",
+        "title": "2026年市国动办全体会暨学习贯彻二十届五中全会精神辅导报告召开",
+        "url": "https://www.beijing.gov.cn/ywdt/gzdt/202612/t20261229_5025971.html",
         "points": [
-          "东城区将以本次研讨会为契机，持续推进科学教育实验区、科技教育实验区建设，用好揭榜挂帅解码古都·中轴行等项目抓手，引导教育工作者立足真问题、开展真探究、产出真成果，培育兼具创新能力与人文情怀的时代新人。"
+          "以更加昂扬的斗志，更加务实的作风，凝心聚力、真抓实干，奋力推动国防动员高质量发展，为实现建军一百年奋斗目标提供坚强支撑，以实际行动迎接党的二十一大胜利召开。"
         ]
       }
     ],
     "mil": [],
-    "bj": [
-      {
-        "date": "2026-12-29",
-        "title": "北京市教育委员会 北京市社会科学界联合会等部门关于开展北京市哲学社会科学研究基地2026年度考核的通知",
-        "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261229_5026118.html"
-      },
-      {
-        "date": "2026-12-29",
-        "title": "北京市广播电视局关于印发 《北京市“十五五”时期广播电视和网络视听发展规划》的通知",
-        "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261229_5026247.html"
-      }
-    ]
+    "bj": []
   },
   "policyCandidates": [
     {
@@ -133,13 +122,13 @@
       ]
     }
   ],
-  "detailsFetched": 7,
+  "detailsFetched": 5,
   "errors": [],
   "totals": {
     "MATERIALS": 111,
-    "AFFAIRS": 59,
+    "AFFAIRS": 56,
     "MIL_DATA": 14,
-    "BJ_DATA": 19,
+    "BJ_DATA": 18,
     "latestAffairDate": "2026-12-29"
   }
 }
