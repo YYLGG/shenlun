@@ -2,9 +2,23 @@
 const fs = require('fs');
 const path = require('path');
 
-const base = '/workspace/juanguan-shenlun';
-// 在线完整版公网链接（分享码是访问凭据，必须完整保留）
-const SHARE_LINK = 'https://a56f8f2d42187ca60.app.workbuddy.host/?sharecode=CO4NF42T3B';
+const base = __dirname;
+// 在线完整版公网链接（GitHub Pages 为唯一权威线上地址）
+const SHARE_LINK = 'https://yylgg.github.io/shenlun/';
+
+/* ==== 每日第一步：真实访问官方站点抓取最新时政/军转/北京市情，并生成政策候选 ==== */
+let fetchInfo = null;
+try {
+  const { execFileSync } = require('child_process');
+  const fetchOut = execFileSync('node', [path.join(base, 'fetch_official.js')], { encoding: 'utf8', timeout: 300000 });
+  console.log(fetchOut.trim());
+  try { fetchInfo = JSON.parse(fs.readFileSync(path.join(base, '官网抓取台账.json'), 'utf8')); } catch (e) {}
+} catch (e) {
+  const detail = (e.stderr || e.stdout || e.message || '').toString().trim();
+  console.error('官网抓取失败（如实报告）:', detail);
+  try { fetchInfo = JSON.parse(fs.readFileSync(path.join(base, '官网抓取台账.json'), 'utf8')); } catch (e2) {}
+}
+
 let code = fs.readFileSync(path.join(base, 'data.js'), 'utf8').replace(/\bconst /g, 'var ');
 (0, eval)(code);
 
@@ -79,6 +93,20 @@ const spiritStat = SPIRITS.map(sp => ({
 })).sort((a,b) => b.value - a.value);
 const themeStatHtml = themeStat.map(t => `<span class="stat-chip">${esc(t.name)} <b>${t.value}</b></span>`).join('');
 const spiritStatHtml = spiritStat.map(sp => `<span class="stat-chip purple">${esc(sp.name)} <b>${sp.value}</b></span>`).join('');
+
+/* ==== 官网抓取台账卡片：让用户直接确认"确实抓了、确实更新了" ==== */
+const fetchCardHtml = (() => {
+  if (!fetchInfo) return '<div class="doc-overview">本次未取得官网抓取台账，请查看脚本报错。</div>';
+  const ok = fetchInfo.sources.filter(s => s.ok).length;
+  const added = fetchInfo.added || { affairs: [], mil: [], bj: [] };
+  const srcRows = fetchInfo.sources.map(s =>
+    `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed #e8e2d8;font-size:11.5px"><span>${esc(s.name)}</span><span style="color:${s.ok ? '#2c5d8f' : '#9c1c1c'}">${s.ok ? `近7日 ${s.recent} 条 · 最新 ${esc(s.latestDate || '-')}` : '抓取失败：' + esc(s.error || '')}</span></div>`
+  ).join('');
+  return `
+    <div class="doc-overview">抓取时间 <b>${esc(fetchInfo.fetchedAt)}</b>（北京时间） · 官方源 <b>${ok}/${fetchInfo.sources.length}</b> 成功 · 本次增量：时政 <b>${added.affairs.length}</b> 条、军转专题 <b>${added.mil.length}</b> 条、北京市情 <b>${added.bj.length}</b> 条 · 政策待核实候选 ${(fetchInfo.policyCandidates || []).length} 条</div>
+    ${srcRows}
+    ${(added.affairs.length || added.mil.length || added.bj.length) ? `<div style="margin-top:10px;font-size:11.8px;color:#555;line-height:1.8"><b>本次新增条目：</b><br>${[...added.affairs, ...added.mil, ...added.bj].map(x => '· ' + esc(x.date + ' ' + x.title)).join('<br>')}</div>` : '<div style="margin-top:8px;font-size:11.5px;color:#999">今日官网无符合口径的新增条目（已核验，未编造）。</div>'}`;
+})();
 
 const docGroupsHtml = grouped.map(g => `
   <div class="doc-group">
@@ -205,6 +233,11 @@ body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f2ec;c
   </div>
 
   <div class="card">
+    <h2>官网抓取与更新台账 · 今日实测</h2>
+    ${fetchCardHtml}
+  </div>
+
+  <div class="card">
     <h2>今日金句</h2>
     <div class="qmark">“</div>
     <div class="qtext">${esc(q.text)}</div>
@@ -269,12 +302,12 @@ body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f2ec;c
 
   <div class="card" style="text-align:center;background:linear-gradient(135deg,#9c1c1c,#7d1414);color:#fff;border:none">
     <div style="font-size:15px;font-weight:700;margin-bottom:8px">在线完整版 · 手机电脑均可打开</div>
-    <div style="font-size:12px;opacity:.9;line-height:1.7;margin-bottom:14px">全部栏目随时查阅 · 学习进度打卡 · 政策时间轴<br>请完整保留链接中的 sharecode 参数</div>
+    <div style="font-size:12px;opacity:.9;line-height:1.7;margin-bottom:14px">全部栏目随时查阅 · 学习进度打卡 · 政策时间轴<br>每日 12:00 与官网抓取同步更新</div>
     <a href="${SHARE_LINK}" style="display:inline-block;background:#fff;color:#9c1c1c;padding:9px 20px;border-radius:22px;text-decoration:none;font-size:13px;font-weight:700">打开在线复习网页 →</a>
     <div style="font-size:10px;opacity:.8;margin-top:12px;word-break:break-all">${esc(SHARE_LINK)}</div>
   </div>
 
-  <div class="foot">版本 <b>${esc(VERSION)}</b>（升级须经用户确认） · 每日 <b>12:00</b> 准时推送 · 时政源自新华社/人民网/求是/中国政府网 · 日拱一卒 · 功不唐捐</div>
+  <div class="foot">版本 <b>${esc(VERSION)}</b> · 每日 <b>12:00</b> 官网抓取并推送 · 来源：中国政府网/北京市政府/退役军人事务部/新华社 · 日拱一卒 · 功不唐捐</div>
   <div style="text-align:center;margin-top:10px;font-size:11px;color:#999;line-height:1.8">© 2026 宇宇爱高高，本项目需求、方案设计由宇宇爱高高独立完成，WorkBuddy仅作为代码辅助生成工具，本人保留全部著作权。</div>
 </div>
 </body>
@@ -370,7 +403,9 @@ try {
 try {
   const { execFileSync } = require('child_process');
   const syncScript = path.join(base, 'sync_github.py');
-  if (fs.existsSync(syncScript)) {
+  if (process.env.GITHUB_ACTIONS) {
+    console.log('检测到 GitHub Actions 环境：跳过 Contents API 同步，由工作流 git commit/push 统一发布');
+  } else if (fs.existsSync(syncScript)) {
     console.log('正在同步到 GitHub Pages…');
     const out = execFileSync('python3', [syncScript], { encoding: 'utf8', timeout: 600000 });
     console.log(out.trim());
@@ -387,7 +422,9 @@ try {
 try {
   const { execFileSync } = require('child_process');
   const verifyScript = path.join(base, 'verify_online.js');
-  if (fs.existsSync(verifyScript)) {
+  if (process.env.GITHUB_ACTIONS) {
+    console.log('GitHub Actions 环境：线上校验由工作流在 git push 后执行');
+  } else if (fs.existsSync(verifyScript)) {
     console.log('正在核验 GitHub Pages 线上实际内容…');
     const vout = execFileSync('node', [verifyScript], { encoding: 'utf8', timeout: 300000 });
     console.log(vout.trim());
