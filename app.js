@@ -1165,7 +1165,10 @@ function initBj() {
   if (!box) return;
   const di = (typeof dateInfo === 'function') ? dateInfo() : { y: new Date().getFullYear(), m: new Date().getMonth() + 1 };
   const monthPrefix = `${di.y}-${String(di.m).padStart(2, '0')}`;
-  const latest = MATERIALS.filter(m => m.level === 2 && (/北京/.test(m.title + m.org) || /北京/.test(m.link && m.link.label || '')) && m.date.startsWith(monthPrefix))
+  const DISTRICT_RE = /东城区|西城区|朝阳区|海淀区|丰台区|石景山区|通州区|昌平区|顺义区|房山区|门头沟区|平谷区|怀柔区|密云区|延庆区|大兴区/;
+  const NOISE_RE = /清单|揭榜|征集|申报|名单|征求意见|项目指南|遴选|认定|复核|备案|年检/;
+  const latest = MATERIALS.filter(m => m.level === 2 && (/北京/.test(m.title + m.org) || /北京/.test(m.link && m.link.label || '')) && m.date.startsWith(monthPrefix) &&
+      !DISTRICT_RE.test(m.title) && !NOISE_RE.test(m.title))
     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0, 8);
   box.insertAdjacentHTML('beforebegin', `<div class="panel" style="margin-top:14px;border-left:4px solid #2c5d8f"><div style="font-size:15px;font-weight:700;color:#2c5d8f;margin-bottom:4px">本月北京新政策 · 与材料库实时联动</div><div style="font-size:12px;color:#888;margin-bottom:10px">${di.y}年${di.m}月已入库的北京市级公文，可直接作为本地化论据与政策依据。</div>${latest.length ? latest.map(m => `<div class="duo-card bj" style="margin-bottom:8px;cursor:default"><div class="duo-meta"><span>${m.type}</span><span>${m.date}</span></div><div class="duo-title">${m.title}</div><a class="sc-link" href="${m.link.url}" target="_blank" rel="noopener">${m.link.label} ↗</a></div>`).join('') : '<div style="font-size:12px;color:#888">本月暂无新入库北京市级公文。</div>'}</div>`);
 }
