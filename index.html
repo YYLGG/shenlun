@@ -40,6 +40,9 @@
       </a>
 
       <div class="nav-group-label">核心资料</div>
+      <a class="nav-item" data-view="speeches">
+        <span class="nav-icon">★</span><span>重要讲话专题</span>
+      </a>
       <a class="nav-item" data-view="affairs">
         <span class="nav-icon">◉</span><span>时政要闻速览</span>
       </a>
@@ -127,6 +130,9 @@
         <div class="nav-search-results" id="globalSearchResults"></div>
       </div>
 
+      <!-- 今日新增醒目提示（真实入库台账） -->
+      <div id="navDailyNew"></div>
+
       <!-- 每日更新态势（真实抓取结果） -->
       <div class="panel mt" id="navPulse"></div>
 
@@ -192,6 +198,9 @@
           <div class="stat-label">本月已坚持(天)</div>
         </div>
       </div>
+
+      <!-- 今日新增醒目提示 -->
+      <div id="homeDailyNew"></div>
 
       <!-- 今日官网更新态势 -->
       <div class="panel mt" id="homePulse"></div>
@@ -283,6 +292,49 @@
       </div>
       <div class="result-meta" id="pushMeta"></div>
       <div class="push-archive-list" id="pushArchiveList"></div>
+    </section>
+
+    <!-- ---------- 重要讲话专题 ---------- -->
+    <section class="view" id="view-speeches">
+      <div class="page-head">
+        <div>
+          <h2 class="page-title">重要讲话专题</h2>
+          <p class="page-sub">集中收录习近平主席重要讲话、重要文章、重要指示，以及张升民副主席等中央军委领导同志讲话与署名文章，与「公文」「时政要闻」分栏呈现。</p>
+        </div>
+        <div class="date-chip" id="speechDateChip"></div>
+      </div>
+
+      <div class="notice-bar">
+        <span class="notice-ico">i</span>
+        <span>本栏目专收<b>领导人本人讲话、署名文章、重要指示与宣讲报告原文</b>，来源为<b>中国政府网、国防部网、人民日报、新华社、求是网</b>；要点均摘自官方原文并附原文链接，每日随官网抓取同步增量。会议新闻、政策解读见「时政要闻速览」，正式文件见「政策时间轴」。</span>
+      </div>
+
+      <div class="speech-top" id="speechTop"></div>
+
+      <div class="panel mt">
+        <div class="filter-bar">
+          <div class="search-box"><span>⌕</span><input type="text" id="speechKeyword" placeholder="搜索讲话标题、核心要点、主题…"></div>
+          <select id="speechSpeaker" aria-label="主讲人">
+            <option value="all">全部领导同志</option>
+            <option value="习近平">习近平主席</option>
+            <option value="张升民">张升民副主席</option>
+          </select>
+          <select id="speechKind" aria-label="文体">
+            <option value="all">全部文体</option>
+            <option value="重要讲话">重要讲话</option>
+            <option value="署名文章">署名文章</option>
+            <option value="重要指示">重要指示</option>
+            <option value="宣讲报告">宣讲报告</option>
+            <option value="致辞">致辞</option>
+            <option value="贺信">贺信</option>
+            <option value="其他">其他</option>
+          </select>
+          <select id="speechTheme" aria-label="主题"><option value="all">全部主题</option></select>
+          <button class="text-btn" id="speechReset" type="button">重置筛选 ↺</button>
+        </div>
+        <div class="result-meta" id="speechMeta"></div>
+      </div>
+      <div class="speech-list mt" id="speechList"></div>
     </section>
 
     <!-- ---------- 时政要闻 ---------- -->
@@ -575,7 +627,7 @@
           <p class="page-sub">2026年6月以来中共中央、国务院、全国人大、中央部委与北京市全部公文，按公文发布日期倒序、分月呈现。</p>
         </div>
       </div>
-      <div class="panel"><div class="special-intro">时间轴收录材料库<b>全部公文</b>，覆盖<b>中共中央与国务院文件、全国人大法律与决定、中央部委政策、北京市级文件</b>，每条均可直达官方原文。可按发文机构、领域、月份与关键词筛选；时政动态请见「时政要闻速览」。</div></div>
+      <div class="panel"><div class="special-intro">时间轴<b>只收录正式公文文种</b>（意见、规划、通知、条例、决定、法律、批复、公告、规定等），覆盖<b>中共中央与国务院文件、全国人大法律与决定、中央部委政策、北京市级文件</b>，每条均标注文种并直达官方原文。<b>不含新闻、会议报道、讲话与政策解读</b>：时政动态请见「时政要闻速览」，领导人讲话请见「重要讲话专题」。</div></div>
       <div class="panel mt" id="timelineStats"></div>
       <div class="panel mt">
         <div class="filter-bar">
@@ -596,6 +648,7 @@
             <option value="eco">生态文明</option>
           </select>
           <select id="tlMonth" aria-label="月份"><option value="all">全部月份</option></select>
+          <select id="tlType" aria-label="公文文种"><option value="all">全部文种</option></select>
           <button class="text-btn" id="tlReset" type="button">重置筛选 ↺</button>
         </div>
         <div class="result-meta" id="tlMeta"></div>

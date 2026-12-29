@@ -13,6 +13,11 @@
  *   4) 北京市政府·要闻动态  https://www.beijing.gov.cn/ywdt/
  *   5) 北京市政府·中央部署  https://www.beijing.gov.cn/ywdt/dzyjs/
  *   6) 退役军人事务部·本部信息 https://www.mva.gov.cn/sy/xx/bnxx/
+ *   11) 国防部网·国防部发布   http://www.mod.gov.cn/gfbw/qwfb/index.html
+ *   12) 国防部网·首页要闻     http://www.mod.gov.cn/gfbw/sy/tt_214026/index.html
+ *   13) 国防部网·习近平活动报道 http://www.mod.gov.cn/gfbw/sy/rt/index.html
+ * 新增「重要讲话」自动识别：从中国政府网要闻与国防部网识别习近平主席、
+ *   张升民副主席重要讲话/文章/指示，独立写入 LEADER_SPEECHES 栏目。
  *
  * 用法：node fetch_official.js [--dry]
  *   --dry 只输出候选台账，不修改 data.js
@@ -42,7 +47,10 @@ const SOURCES = [
   { id: 'npc_law', name: '中国人大网·法律文件', url: 'http://www.npc.gov.cn/npc/c2/c12435/c12488/', kind: 'policy', org: '全国人民代表大会常务委员会', level: 1 },
   { id: 'npc_decision', name: '中国人大网·决议决定', url: 'http://www.npc.gov.cn/npc/c2/c12435/c12489/', kind: 'policy', org: '全国人民代表大会常务委员会', level: 1 },
   { id: 'npc_legislation', name: '中国人大网·立法动态', url: 'http://www.npc.gov.cn/npc/c2/c183/c199/', kind: 'news', org: '中国人大网', level: 1 },
-  { id: 'npc_draft', name: '中国人大网·法律草案审议', url: 'http://www.npc.gov.cn/npc/c2/c183/c12816/', kind: 'news', org: '中国人大网', level: 1 }
+  { id: 'npc_draft', name: '中国人大网·法律草案审议', url: 'http://www.npc.gov.cn/npc/c2/c183/c12816/', kind: 'news', org: '中国人大网', level: 1 },
+  { id: 'mod_qwfb', name: '国防部网·国防部发布', url: 'http://www.mod.gov.cn/gfbw/qwfb/index.html', kind: 'news', org: '国防部网', level: 1 },
+  { id: 'mod_news', name: '国防部网·首页要闻', url: 'http://www.mod.gov.cn/gfbw/sy/tt_214026/index.html', kind: 'news', org: '国防部网', level: 1 },
+  { id: 'mod_xi', name: '国防部网·习近平活动报道', url: 'http://www.mod.gov.cn/gfbw/sy/rt/index.html', kind: 'news', org: '国防部网', level: 1 }
 ];
 
 const THEME_RULES = [
@@ -86,7 +94,7 @@ function decodeEntities(s) {
     .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&mdash;/g, '—')
     .replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 }
-const cleanTitle = s => decodeEntities(s).replace(/^【[^】]+】/, '').replace(/\s+/g, ' ').trim();
+const cleanTitle = s => decodeEntities(s).replace(/^【[^】]+】/, '').replace(/\s*20\d{2}-\d{2}-\d{2}(?:\s+\d{2}:\d{2}(?::\d{2})?)?\s*$/, '').replace(/\s+/g, ' ').trim();
 
 function parseJsonList(text, src) {
   const arr = JSON.parse(text);
@@ -205,7 +213,7 @@ async function main() {
     new Function('scope', src.replace(/\bconst /g, 'var ') + '\n' + names.map(n => `scope.${n}=${n};`).join('\n'))(sandbox);
     return sandbox;
   };
-  const data = load(['MATERIALS', 'AFFAIRS', 'AFFAIR_TAGS', 'MIL_DATA', 'BJ_DATA']);
+  const data = load(['MATERIALS', 'AFFAIRS', 'AFFAIR_TAGS', 'MIL_DATA', 'BJ_DATA', 'LEADER_SPEECHES']);
   const maxNum = (list, prefix) => list.reduce((m, x) => Math.max(m, Number(String(x.id || '').replace(prefix, '')) || 0), 0);
   const normTitle = t => String(t || '').replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g, '').toLowerCase();
   const mainNorm = t => normTitle(String(t || '').split(/[——:：|]/)[0].replace(/^新华述评《|《|》$/g, ''));
@@ -247,9 +255,20 @@ async function main() {
   const existingMil = new Set(data.MIL_DATA.map(a => normTitle(a.title)));
   const existingBj = new Set(data.BJ_DATA.map(a => normTitle(a.title)));
   const existingMaterials = new Set(data.MATERIALS.map(m => normTitle(m.title)));
+  const speechNorm = t => normTitle(String(t || '').replace(/\s*20\d{2}-\d{2}-\d{2}(?:\s+\d{2}:\d{2})?\s*$/, ''));
+  const existingSpeeches = Array.from(new Set((data.LEADER_SPEECHES || []).flatMap(s => [speechNorm(s.title), mainNorm(s.title)]).filter(Boolean)));
+  const isDupSpeech = (title, set) => {
+    const n = speechNorm(title);
+    if (!n) return false;
+    return set.some(e => {
+      if (!e || e.length < 10) return false;
+      if (n === e || n.includes(e) || e.includes(n)) return true;
+      return n.length >= 14 && e.length >= 14 && n.slice(0, 14) === e.slice(0, 14);
+    });
+  };
 
   ledger = { date: TODAY, fetchedAt: new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 19).replace('T', ' '),
-    sources: [], added: { affairs: [], mil: [], bj: [] }, policyCandidates: [], detailsFetched: 0, errors: [] };
+    sources: [], added: { speeches: [], affairs: [], mil: [], bj: [] }, policyCandidates: [], detailsFetched: 0, errors: [] };
 
   const allItems = [];
   for (const s of SOURCES) {
@@ -274,6 +293,7 @@ async function main() {
 
   // 去重并按日期倒序、来源层级优先（中央 > 北京市级 > 区级）
   const PRIORITY = { gov_policy: 1, gov_news: 1, npc_law: 1, npc_decision: 1, npc_legislation: 1, npc_draft: 1,
+    mod_qwfb: 1, mod_news: 1, mod_xi: 1,
     bj_leaders: 2, mva_news: 2, bj_policy: 3, bj_news: 4 };
   const DISTRICT = /大兴区|东城区|西城区|朝阳区|海淀区|丰台区|石景山区|通州区|昌平区|顺义区|房山区|门头沟区|平谷区|怀柔区|密云区|延庆区|延庆|经济技术开发区|经开区/;
   const uniq = new Map();
@@ -313,6 +333,47 @@ async function main() {
     missing: auditMissing.length,
     items: auditMissing.slice(0, 20).map(x => ({ title: x.title, date: x.date, url: x.url, org: x.org }))
   };
+
+  // ---- 1c) 重要讲话专题自动增量（习近平主席、张升民副主席，官方原文可核实）----
+  const SPEECH_NOISE = /述评|纪实|综述|引发|谱新篇|视频|拾光纪|习言道|第一观察|人民情怀|会见|会谈|述职|茶叙|晚宴|贺电|慰问电|受表彰|任免|讣告/;
+  const SPEECH_ACT = /重要讲话|发表讲话|讲话|重要指示|作出指示|重要文章|宣讲报告|宣讲|主持并讲话|集体学习|主旨演讲|祝酒辞|致辞|贺信/;
+  const SPEECH_SPEAKER = title => /张升民/.test(title) ? '张升民' : (/习近平|总书记/.test(title) ? '习近平' : '');
+  const speechCands = items.filter(x =>
+    (x.sourceId === 'gov_news' || x.sourceId.startsWith('mod_')) &&
+    x.date >= daysAgo(7) && !DISTRICT.test(x.title) &&
+    !isDupSpeech(x.title, existingSpeeches) && !SPEECH_NOISE.test(x.title) &&
+    SPEECH_ACT.test(x.title) && SPEECH_SPEAKER(x.title)
+  );
+  const seenSp = [];
+  let spAdd = 0;
+  const spEntries = [];
+  const spIdInit = makeId((data.LEADER_SPEECHES || []).map(s => s.id), 'sp');
+  const speechKindOf = t => /重要指示|作出指示/.test(t) ? '重要指示'
+    : /宣讲报告|作.*宣讲/.test(t) ? '宣讲报告'
+    : /主旨演讲|演讲/.test(t) ? '主旨演讲'
+    : /祝酒辞|致辞/.test(t) ? '致辞'
+    : /贺信/.test(t) ? '贺信'
+    : /《[^》]+》|重要文章/.test(t) ? '署名文章' : '重要讲话';
+  for (const c of speechCands) {
+    if (spAdd >= 4 || isDupSpeech(c.title, seenSp)) continue;
+    const pts = await getExcerpt(c.url);
+    if (!pts.length) continue;
+    const speaker = SPEECH_SPEAKER(c.title);
+    const tg = tagsOf(c.title + pts.join(' '));
+    const id = 'sp' + String(Number(spIdInit.slice(2)) + spAdd).padStart(spIdInit.length - 2, '0');
+    const role = speaker === '张升民' ? '中共中央政治局委员、中央军委副主席' : '中共中央总书记、国家主席、中央军委主席';
+    const theme = /经济|产业|民营|内需|金融/.test(c.title) ? '经济工作'
+      : /全面从严治党|党内法规|民主生活会|反腐败|纪检/.test(c.title) ? '全面从严治党'
+      : /军队|军委|强军|国防|建军/.test(c.title) ? '强军与国防'
+      : /文化|文联|作协|非遗/.test(c.title) ? '文化自信'
+      : /三农|乡村|粮食|老龄|民生|就业/.test(c.title) ? '民生与三农'
+      : /外交|APEC|G20|二十国/.test(c.title) ? '大国外交' : '综合部署';
+    const label = c.sourceId.startsWith('mod_') ? '国防部网·原文' : '中国政府网·原文';
+    spEntries.push(`  {\n    id: '${id}', date: '${c.date}', speaker: ${lit(speaker)}, role: ${lit(role)},\n    kind: ${lit(speechKindOf(c.title))}, theme: ${lit(theme)}, org: ${lit(c.org)},\n    title: ${lit(c.title)},\n    points: [${pts.map(lit).join(', ')}],\n    use: ${lit(useOf(c.title, pts, 'speech'))},\n    link: { url: ${lit(c.url)}, label: '${label}' },\n    addedDate: '${TODAY}'\n  }`);
+    seenSp.push(speechNorm(c.title));
+    ledger.added.speeches.push({ id, date: c.date, speaker, title: c.title, url: c.url });
+    spAdd++;
+  }
 
   // ---- 2) 时政要闻自动增量（近3日、官方链接、原文摘要）----
   const newsCands = items.filter(x =>
@@ -374,7 +435,7 @@ async function main() {
   const bjCands = items.filter(x =>
     (x.sourceId === 'bj_policy' || x.sourceId === 'bj_news') && x.date >= daysAgo(7) &&
     !isDupTitle(x.title, existingBj) && !NEWS_NOISE.test(x.title) && BJ_KW.test(x.title) &&
-    !DISTRICT.test(x.title) && !/\/ywdt\/gqrd\//.test(x.url) && !/市政协|主席会议/.test(x.title) && !/公示|申报|名录|技术等级|运动员|遴选|认定|复核|制氧机|工伤|项目指南|揭榜|征集|档案|储备|服务机构|需求清单|采购|招标|名单|奖励|清单|考核|年度/.test(x.title)
+    !DISTRICT.test(x.title) && !/\/ywdt\/gqrd\//.test(x.url) && !/市政协|主席会议/.test(x.title) && !/公示|申报|名录|技术等级|运动员|遴选|认定|复核|制氧机|工伤|项目指南|揭榜|征集|档案|储备|服务机构|需求清单|采购|招标|名单|奖励|清单|考核|年度|任北京市|任.*副市长|任命|任职/.test(x.title)
   ).slice(0, 6);
   let bjAdd = 0;
   const bjEntries = [];
@@ -394,17 +455,69 @@ async function main() {
     }
     if (milEntries.length) src = insertBeforeClose(src, 'MIL_DATA = [', milEntries.join(',\n'));
     if (bjEntries.length) src = insertBeforeClose(src, 'BJ_DATA = [', bjEntries.join(',\n'));
+    if (spEntries.length) src = insertBeforeClose(src, 'LEADER_SPEECHES = [', spEntries.join(',\n'));
     fs.writeFileSync(DATA_FILE, src, 'utf8');
+    // 同步入库日期账本
+    const entryFile = path.join(BASE, '入库日期.json');
+    let entryDates = {};
+    try { entryDates = JSON.parse(fs.readFileSync(entryFile, 'utf8')); } catch {}
+    ledger.added.speeches.forEach(x => { entryDates[x.id] = TODAY; });
+    fs.writeFileSync(entryFile, JSON.stringify(entryDates, null, 2) + '\n', 'utf8');
   }
-  const after = load(['MATERIALS', 'AFFAIRS', 'MIL_DATA', 'BJ_DATA']);
+  const after = load(['MATERIALS', 'AFFAIRS', 'MIL_DATA', 'BJ_DATA', 'LEADER_SPEECHES']);
   ledger.totals = { MATERIALS: after.MATERIALS.length, AFFAIRS: after.AFFAIRS.length,
     MIL_DATA: after.MIL_DATA.length, BJ_DATA: after.BJ_DATA.length,
+    LEADER_SPEECHES: (after.LEADER_SPEECHES || []).length,
     latestAffairDate: after.AFFAIRS.map(a => a.date).sort().pop() };
+
+  // ---- 5) 今日新增清单（按入库日期账本与本次新增真实计算，供网页醒目提示）----
+  let entryAll = {};
+  try { entryAll = JSON.parse(fs.readFileSync(path.join(BASE, '入库日期.json'), 'utf8')); } catch {}
+  const mapToItem = (x, view) => ({
+    view, date: x.date || x.addedDate || TODAY,
+    added: entryAll[x.id] || x.addedDate || '',
+    title: x.title,
+    url: x.link && x.link.url ? x.link.url : (x.url || '')
+  });
+  const defs = [
+    ['speeches', '重要讲话', after.LEADER_SPEECHES || [], 'speeches'],
+    ['library', '公文文件', after.MATERIALS, 'library'],
+    ['affairs', '时政要闻', after.AFFAIRS, 'affairs'],
+    ['mil', '军转特色', after.MIL_DATA, 'mil'],
+    ['bj', '北京市情', after.BJ_DATA, 'bj']
+  ];
+  const groups = [];
+  for (const [view, name, arr, addKey] of defs) {
+    const items = [];
+    const seen = new Set();
+    for (const x of arr) {
+      const isToday = entryAll[x.id] === TODAY || x.addedDate === TODAY;
+      // 专题建库回溯收录的旧讲话不冒充「今日新发表」，只纳入今日入库且发布日为今日的讲话
+      if (view === 'speeches' && isToday && x.date !== TODAY) continue;
+      if (isToday) {
+        const it = mapToItem(x, view);
+        if (!seen.has(normTitle(it.title))) { seen.add(normTitle(it.title)); items.push(it); }
+      }
+    }
+    for (const x of (ledger.added[addKey] || [])) {
+      const it = mapToItem(x, view);
+      if (!seen.has(normTitle(it.title))) { seen.add(normTitle(it.title)); items.push(it); }
+    }
+    if (items.length) groups.push({ view, name, items });
+  }
+  const speechArchive = (after.LEADER_SPEECHES || []).filter(s => s.addedDate === TODAY && s.date !== TODAY).length;
+  ledger.dailyNew = {
+    date: TODAY,
+    total: groups.reduce((n, g) => n + g.items.length, 0),
+    note: speechArchive ? `新建「重要讲话专题」，集中收录习近平主席与张升民副主席等讲话/文章 ${speechArchive} 篇（含历史回溯）` : '',
+    groups
+  };
   const ledgerJson = JSON.stringify(ledger, null, 2);
   fs.writeFileSync(LEDGER_FILE, ledgerJson, 'utf8');
   fs.writeFileSync(path.join(BASE, '官网抓取台账.js'), '/* 由 fetch_official.js 自动生成，供网页读取每日真实抓取结果 */\nconst FETCH_LEDGER = ' + ledgerJson + ';\n', 'utf8');
-  console.log(`官网抓取完成：时政 +${affAdd}，军转专题 +${milAdd}，北京市情 +${bjAdd}；政策候选 ${policyCandidates.length} 条；原文摘要抓取 ${ledger.detailsFetched} 页`);
-  console.log(`库存：公文 ${ledger.totals.MATERIALS}，时政 ${ledger.totals.AFFAIRS}（最新 ${ledger.totals.latestAffairDate}），军转 ${ledger.totals.MIL_DATA}，北京市情 ${ledger.totals.BJ_DATA}`);
+  console.log(`官网抓取完成：重要讲话 +${spAdd}，时政 +${affAdd}，军转专题 +${milAdd}，北京市情 +${bjAdd}；政策候选 ${policyCandidates.length} 条；原文摘要抓取 ${ledger.detailsFetched} 页`);
+  console.log(`库存：公文 ${ledger.totals.MATERIALS}，时政 ${ledger.totals.AFFAIRS}（最新 ${ledger.totals.latestAffairDate}），重要讲话 ${ledger.totals.LEADER_SPEECHES}，军转 ${ledger.totals.MIL_DATA}，北京市情 ${ledger.totals.BJ_DATA}`);
+  console.log(`今日新增提示：${ledger.dailyNew.total} 条（${groups.map(g => g.name + ' ' + g.items.length).join('、') || '无'}）`);
   if (ledger.errors.length) console.warn('部分源失败（如实报告）：' + ledger.errors.join('；'));
 }
 

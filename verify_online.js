@@ -27,7 +27,7 @@ function loadConsts(file, names) {
   return sandbox;
 }
 
-const localData = loadConsts('data.js', ['MATERIALS', 'AFFAIRS', 'MIL_DATA', 'BJ_DATA']);
+const localData = loadConsts('data.js', ['MATERIALS', 'AFFAIRS', 'MIL_DATA', 'BJ_DATA', 'LEADER_SPEECHES']);
 const localArchive = loadConsts('push_archive.js', ['PUSH_ARCHIVE']);
 const localPushFile = `今日推送_${today}.html`;
 const localPush = fs.readFileSync(path.join(base, localPushFile), 'utf8');
@@ -36,13 +36,18 @@ const localHtml = fs.readFileSync(path.join(base, 'index.html'), 'utf8');
 let localLedger = {};
 try { localLedger = JSON.parse(fs.readFileSync(path.join(base, '官网抓取台账.json'), 'utf8')); } catch {}
 const latestAffairDate = localData.AFFAIRS.map(a => a.date).sort().pop();
+const NON_DOC_TYPES = ['会议', '会议部署', '国务院常务会议', '政策解读'];
 const expected = {
   materials: localData.MATERIALS.length,
   affairs: localData.AFFAIRS.length,
   mil: localData.MIL_DATA.length,
   bj: localData.BJ_DATA.length,
+  speeches: (localData.LEADER_SPEECHES || []).length,
+  zsSpeeches: (localData.LEADER_SPEECHES || []).filter(s => s.speaker === '张升民').length,
   latestAffairDate,
   ledgerDate: localLedger.date || '',
+  dailyNewTotal: localLedger.dailyNew ? localLedger.dailyNew.total : -1,
+  sourceCount: (localLedger.sources || []).length,
   archiveCount: localArchive.PUSH_ARCHIVE.length,
   archiveTop: localArchive.PUSH_ARCHIVE[0] && localArchive.PUSH_ARCHIVE[0].date,
   pushSize: localPush.length,
@@ -102,18 +107,24 @@ async function checkOnce(round) {
   const dat = await getText(`${SITE}/data.js?v=${stamp}`);
   if (dat.status !== 200) fails.push(`线上 data.js HTTP ${dat.status}`);
   else {
-    const remote = loadFromText(dat.text, 'MATERIALS', 'AFFAIRS', 'MIL_DATA', 'BJ_DATA');
+    const remote = loadFromText(dat.text, 'MATERIALS', 'AFFAIRS', 'MIL_DATA', 'BJ_DATA', 'LEADER_SPEECHES');
     if (!remote) fails.push('线上 data.js 解析失败');
     else {
       if (remote.MATERIALS.length !== expected.materials) fails.push(`线上公文 ${remote.MATERIALS.length} 份，期望 ${expected.materials} 份`);
       if (remote.AFFAIRS.length !== expected.affairs) fails.push(`线上时政 ${remote.AFFAIRS.length} 条，期望 ${expected.affairs} 条`);
       if (remote.MIL_DATA.length !== expected.mil) fails.push(`线上军转专题 ${remote.MIL_DATA.length} 条，期望 ${expected.mil} 条`);
       if (remote.BJ_DATA.length !== expected.bj) fails.push(`线上北京市情 ${remote.BJ_DATA.length} 条，期望 ${expected.bj} 条`);
+      const rSp = remote.LEADER_SPEECHES || [];
+      if (rSp.length !== expected.speeches) fails.push(`线上重要讲话 ${rSp.length} 篇，期望 ${expected.speeches} 篇`);
+      const rZs = rSp.filter(s => s.speaker === '张升民').length;
+      if (rZs !== expected.zsSpeeches) fails.push(`线上张升民副主席讲话 ${rZs} 篇，期望 ${expected.zsSpeeches} 篇`);
+      const badTypes = remote.MATERIALS.filter(m => NON_DOC_TYPES.includes(String(m.type || ''))).map(m => m.id);
+      if (badTypes.length) fails.push(`时间轴混入非公文文体 ${badTypes.join(',')}`);
       const rDate = remote.AFFAIRS.map(a => a.date).sort().pop();
       if (rDate !== expected.latestAffairDate) fails.push(`线上最新时政日期 ${rDate}，期望 ${expected.latestAffairDate}`);
       const rTitles = remote.AFFAIRS.map(a => a.title);
       if (expected.pushSample && !rTitles.includes(expected.pushSample)) fails.push('线上时政库缺少最新权威时政条目');
-      info.push(`公文 ${remote.MATERIALS.length} 份，时政 ${remote.AFFAIRS.length} 条（最新 ${rDate}），军转 ${remote.MIL_DATA.length}，北京市情 ${remote.BJ_DATA.length}`);
+      info.push(`公文 ${remote.MATERIALS.length} 份（纯公文时间轴），时政 ${remote.AFFAIRS.length} 条（最新 ${rDate}），重要讲话 ${rSp.length} 篇（含张升民 ${rZs} 篇），军转 ${remote.MIL_DATA.length}，北京市情 ${remote.BJ_DATA.length}`);
     }
   }
 
@@ -126,6 +137,10 @@ async function checkOnce(round) {
         const j = JSON.parse(led.text);
         if (j.date !== expected.ledgerDate) fails.push(`线上抓取台账日期 ${j.date}，期望 ${expected.ledgerDate}`);
         else info.push(`官网抓取台账 ${j.date}（${j.sources.filter(s => s.ok).length}/${j.sources.length} 源成功）`);
+        if (j.sources.length !== expected.sourceCount) fails.push(`线上抓取源 ${j.sources.length}，期望 ${expected.sourceCount}`);
+        if (expected.dailyNewTotal >= 0 && (!j.dailyNew || j.dailyNew.total !== expected.dailyNewTotal)) {
+          fails.push(`线上今日新增提示 ${j.dailyNew ? j.dailyNew.total : '缺失'}，期望 ${expected.dailyNewTotal}`);
+        }
       } catch { fails.push('线上官网抓取台账 JSON 解析失败'); }
     }
   }
@@ -135,6 +150,12 @@ async function checkOnce(round) {
     const r = await getText(`${SITE}/${name}?v=${stamp}`);
     if (r.status !== 200) fails.push(`线上 ${name} HTTP ${r.status}`);
     else if (r.text.length !== local.length) fails.push(`线上 ${name} 大小 ${r.text.length}，本地 ${local.length}`);
+  }
+  if (!localHtml.includes('id="view-speeches"') || !localHtml.includes('id="navDailyNew"') || !localHtml.includes('id="tlType"')) {
+    fails.push('本地页面缺少重要讲话专题 / 今日新增提示 / 时间轴文种筛选');
+  }
+  if (!localApp.includes('renderDailyNew') || !localApp.includes('initSpeeches') || !localApp.includes('k-type')) {
+    fails.push('本地脚本缺少今日新增提示 / 讲话专题 / 文种标签逻辑');
   }
 
   // 4) 线上今日推送

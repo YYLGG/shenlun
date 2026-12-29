@@ -1,7 +1,7 @@
 /* 由 fetch_official.js 自动生成，供网页读取每日真实抓取结果 */
 const FETCH_LEDGER = {
   "date": "2026-12-29",
-  "fetchedAt": "2026-12-29 16:50:13",
+  "fetchedAt": "2026-12-29 17:10:42",
   "sources": [
     {
       "id": "gov_policy",
@@ -92,9 +92,37 @@ const FETCH_LEDGER = {
       "total": 30,
       "recent": 30,
       "latestDate": "2026-12-29"
+    },
+    {
+      "id": "mod_qwfb",
+      "name": "国防部网·国防部发布",
+      "url": "http://www.mod.gov.cn/gfbw/qwfb/index.html",
+      "ok": true,
+      "total": 6,
+      "recent": 6,
+      "latestDate": "2026-12-27"
+    },
+    {
+      "id": "mod_news",
+      "name": "国防部网·首页要闻",
+      "url": "http://www.mod.gov.cn/gfbw/sy/tt_214026/index.html",
+      "ok": true,
+      "total": 28,
+      "recent": 5,
+      "latestDate": "2026-12-28"
+    },
+    {
+      "id": "mod_xi",
+      "name": "国防部网·习近平活动报道",
+      "url": "http://www.mod.gov.cn/gfbw/sy/rt/index.html",
+      "ok": true,
+      "total": 30,
+      "recent": 1,
+      "latestDate": "2026-12-25"
     }
   ],
   "added": {
+    "speeches": [],
     "affairs": [],
     "mil": [],
     "bj": []
@@ -134,10 +162,121 @@ const FETCH_LEDGER = {
     "items": []
   },
   "totals": {
-    "MATERIALS": 167,
-    "AFFAIRS": 62,
+    "MATERIALS": 161,
+    "AFFAIRS": 64,
     "MIL_DATA": 14,
     "BJ_DATA": 18,
+    "LEADER_SPEECHES": 24,
     "latestAffairDate": "2026-12-29"
+  },
+  "dailyNew": {
+    "date": "2026-12-29",
+    "total": 13,
+    "note": "新建「重要讲话专题」，集中收录习近平主席与张升民副主席等讲话/文章 24 篇（含历史回溯）",
+    "groups": [
+      {
+        "view": "library",
+        "name": "公文文件",
+        "items": [
+          {
+            "view": "library",
+            "date": "2026-12-28",
+            "added": "2026-12-29",
+            "title": "中共中央办公厅印发《国家哲学社会科学发展“十五五”规划》",
+            "url": "https://www.gov.cn/zhengce/202612/content_7089847.htm"
+          },
+          {
+            "view": "library",
+            "date": "2026-12-28",
+            "added": "2026-12-29",
+            "title": "国务院办公厅关于印发《全民科学素质行动规划纲要实施方案》的通知",
+            "url": "https://www.gov.cn/zhengce/content/202612/content_7089830.htm"
+          },
+          {
+            "view": "library",
+            "date": "2026-12-28",
+            "added": "2026-12-29",
+            "title": "教育部 财政部关于进一步推进义务教育薄弱环节改善与能力提升工作的意见",
+            "url": "https://www.gov.cn/zhengce/zhengceku/202612/content_7089864.htm"
+          },
+          {
+            "view": "library",
+            "date": "2026-12-24",
+            "added": "2026-12-29",
+            "title": "中共中央办公厅 国务院办公厅印发《关于做好2027年元旦春节期间有关工作的通知》",
+            "url": "https://www.gov.cn/zhengce/202612/content_7089648.htm"
+          },
+          {
+            "view": "library",
+            "date": "2026-11-06",
+            "added": "2026-12-29",
+            "title": "中华人民共和国检察公益诉讼法",
+            "url": "http://www.npc.gov.cn/npc/c2/c30834/202611/t20261106_458538.html"
+          },
+          {
+            "view": "library",
+            "date": "2026-11-06",
+            "added": "2026-12-29",
+            "title": "中华人民共和国南极活动与环境保护法",
+            "url": "http://www.npc.gov.cn/npc/c2/c30834/202611/t20261106_458555.html"
+          },
+          {
+            "view": "library",
+            "date": "2026-11-06",
+            "added": "2026-12-29",
+            "title": "中华人民共和国水法",
+            "url": "http://www.npc.gov.cn/npc/c2/c30834/202611/t20261106_458535.html"
+          },
+          {
+            "view": "library",
+            "date": "2026-11-06",
+            "added": "2026-12-29",
+            "title": "中华人民共和国反跨境腐败法",
+            "url": "http://www.npc.gov.cn/npc/c2/c30834/202611/t20261106_458563.html"
+          },
+          {
+            "view": "library",
+            "date": "2026-11-06",
+            "added": "2026-12-29",
+            "title": "全国人民代表大会常务委员会关于修改《中华人民共和国突发事件应对法》等十五部法律的决定",
+            "url": "http://www.npc.gov.cn/npc/c2/c30834/202611/t20261106_458549.html"
+          },
+          {
+            "view": "library",
+            "date": "2026-11-06",
+            "added": "2026-12-29",
+            "title": "全国人民代表大会常务委员会关于批准《关于成立世界人工智能合作组织的协定》的决定",
+            "url": "http://www.npc.gov.cn/npc/c2/c30834/202611/t20261106_458551.html"
+          }
+        ]
+      },
+      {
+        "view": "affairs",
+        "name": "时政要闻",
+        "items": [
+          {
+            "view": "affairs",
+            "date": "2026-12-28",
+            "added": "2026-12-29",
+            "title": "中央军委发出通知 部署军队出席党的二十一大代表选举工作",
+            "url": "https://news.gmw.cn/2026-12/29/content_39179373.htm"
+          },
+          {
+            "view": "affairs",
+            "date": "2026-12-28",
+            "added": "2026-12-29",
+            "title": "李强出席澜沧江-湄公河合作第五次领导人会议",
+            "url": "https://www.gov.cn/yaowen/liebiao/202612/content_7089819.htm"
+          },
+          {
+            "view": "affairs",
+            "date": "2026-12-28",
+            "added": "2026-12-29",
+            "title": "人工智能法草案提请全国人大常委会会议初次审议",
+            "url": "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261228_459499.html"
+          }
+        ]
+      }
+    ]
   }
 };

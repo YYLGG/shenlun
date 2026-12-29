@@ -27,7 +27,13 @@ const state = {
   tlOrg: 'all',
   tlDomain: 'all',
   tlMonth: 'all',
-  tlKeyword: ''
+  tlType: 'all',
+  tlKeyword: '',
+  speechSpeaker: 'all',
+  speechKind: 'all',
+  speechTheme: 'all',
+  speechKeyword: '',
+  dailyNewOpen: false
 };
 /* 事务性/征求意见类通知：申论备考价值低，默认可一键隐藏并在排序中降权 */
 const ROUTINE_RE = /征求意见|公开征集|名单|公示|揭榜|技术等级|运动员|需求清单|任免|贺电|致慰问电/;
@@ -202,6 +208,73 @@ function renderPulse() {
   ['#navPulse', '#homePulse'].forEach(sel => { const el = $(sel); if (el) el.innerHTML = html; });
 }
 
+/* ---------- 今日新增醒目提示（基于真实入库台账，非估算） ---------- */
+function dailyNewInfo() {
+  const L = (typeof FETCH_LEDGER !== 'undefined') ? FETCH_LEDGER : null;
+  if (L && L.dailyNew && Array.isArray(L.dailyNew.groups) && L.dailyNew.groups.length) return L.dailyNew;
+  // 兜底：从台账 added 字段构造，保证离线打开也不空白
+  const add = (L && L.added) || {};
+  const map = [
+    ['affairs', '时政要闻', add.affairs || []],
+    ['mil', '军转特色', add.mil || []],
+    ['bj', '北京市情', add.bj || []],
+    ['speeches', '重要讲话', add.speeches || []]
+  ];
+  const groups = map.filter(([, , arr]) => arr.length).map(([view, name, arr]) => ({
+    view, name, items: arr.map(x => ({ title: x.title, date: x.date, url: x.url }))
+  }));
+  return { date: (L && L.date) || '', total: groups.reduce((n, g) => n + g.items.length, 0), groups };
+}
+function renderDailyNew() {
+  const dn = dailyNewInfo();
+  const groups = dn.groups || [];
+  state.dailyNewGroups = new Set(groups.map(g => g.view).filter(Boolean));
+  const summary = groups.map(g => `${g.name} ${g.items.length}`).join(' · ');
+  const total = typeof dn.total === 'number' ? dn.total : groups.reduce((n, g) => n + g.items.length, 0);
+  const html = `
+    <div class="daily-new ${state.dailyNewOpen ? 'open' : ''}">
+      <div class="dn-hd">
+        <div class="dn-left">
+          <span class="dn-pill">今日更新</span>
+          <b>${dn.date || '今日'} 新增 ${total} 条</b>
+          <span class="dn-sum">${summary || '详见下方抓取态势'}</span>
+        </div>
+        <button class="dn-toggle" type="button">${state.dailyNewOpen ? '收起清单 ▴' : '查看今日新增清单 ▾'}</button>
+      </div>
+      ${state.dailyNewOpen ? `<div class="dn-body">
+        ${dn.note ? `<div class="dn-tip" style="color:var(--red-deep)"><b>栏目更新：</b>${dn.note}</div>` : ''}
+        <div class="dn-tip">以下为 <b>${dn.date}</b> 实际入库条目，已同步至 <a href="https://yylgg.github.io/shenlun/" target="_blank" rel="noopener">https://yylgg.github.io/shenlun/</a>，点击标题可直接核验官方原文。</div>
+        ${groups.map(g => `<div class="dn-group">
+          <div class="dn-gh"><span>${g.name}</span><b>${g.items.length} 条</b><a class="text-btn" data-goto="${g.view}">进入栏目 →</a></div>
+          <ul>${g.items.map(it => `<li><span class="dn-date">${it.date || dn.date}</span>${it.added && it.added !== it.date ? '<span class="dn-backfill">补录</span>' : ''}${it.url ? `<a href="${it.url}" target="_blank" rel="noopener">${it.title} ↗</a>` : `<span>${it.title}</span>`}</li>`).join('')}</ul>
+        </div>`).join('') || '<div class="dn-tip">今日暂无新增条目，以官网抓取态势为准。</div>'}
+      </div>` : ''}
+    </div>`;
+  ['#navDailyNew', '#homeDailyNew'].forEach(sel => { const el = $(sel); if (el) el.innerHTML = html; });
+  // 侧栏与导航卡片 NEW 红点角标
+  $$('.nav-item').forEach(item => {
+    const v = item.dataset.view;
+    const badge = item.querySelector('.nav-new');
+    if (state.dailyNewGroups.has(v)) {
+      if (!badge) item.insertAdjacentHTML('beforeend', '<span class="nav-new">NEW</span>');
+    } else if (badge) badge.remove();
+  });
+  $$('.nav-card').forEach(card => {
+    const v = card.dataset.newFor;
+    const badge = card.querySelector('.nc-new');
+    if (state.dailyNewGroups.has(v)) {
+      if (!badge) {
+        const n = card.querySelector('.nc-name');
+        if (n) n.insertAdjacentHTML('beforeend', '<span class="nc-new">今日更新</span>');
+      }
+    } else if (badge) badge.remove();
+  });
+  $$('.dn-toggle').forEach(btn => btn.addEventListener('click', () => {
+    state.dailyNewOpen = !state.dailyNewOpen;
+    renderDailyNew();
+  }));
+}
+
 function renderHomeSpecialDuo() {
   const el = $('#homeSpecialDuo');
   if (!el) return;
@@ -252,6 +325,84 @@ function renderFiveOverview() {
     });
     container.appendChild(card);
   });
+}
+
+/* ---------- 重要讲话专题 ---------- */
+function initSpeeches() {
+  const list = typeof LEADER_SPEECHES !== 'undefined' ? LEADER_SPEECHES : [];
+  const dc = $('#speechDateChip');
+  if (dc) dc.textContent = '收录 ' + list.length + ' 篇 · 截至 ' + (list.map(s => s.date).sort().pop() || '');
+  const thSel = $('#speechTheme');
+  if (thSel) Array.from(new Set(list.map(s => s.theme).filter(Boolean))).sort().forEach(t => {
+    const opt = document.createElement('option');
+    opt.value = t; opt.textContent = t;
+    thSel.appendChild(opt);
+  });
+  const bind = (sel, key, ev) => { const el = $(sel); if (el) el.addEventListener(ev, e => { state[key] = e.target.value; renderSpeeches(); }); };
+  bind('#speechSpeaker', 'speechSpeaker', 'change');
+  bind('#speechKind', 'speechKind', 'change');
+  bind('#speechTheme', 'speechTheme', 'change');
+  bind('#speechKeyword', 'speechKeyword', 'input');
+  const reset = $('#speechReset');
+  if (reset) reset.addEventListener('click', () => {
+    state.speechSpeaker = 'all'; state.speechKind = 'all'; state.speechTheme = 'all'; state.speechKeyword = '';
+    $('#speechSpeaker').value = 'all'; $('#speechKind').value = 'all'; $('#speechTheme').value = 'all'; $('#speechKeyword').value = '';
+    renderSpeeches();
+  });
+  renderSpeeches();
+}
+function renderSpeeches() {
+  const list = (typeof LEADER_SPEECHES !== 'undefined' ? LEADER_SPEECHES : [])
+    .slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  const top = $('#speechTop');
+  if (top) {
+    const xi = list.find(s => s.speaker === '习近平');
+    const zs = list.find(s => s.speaker === '张升民');
+    const card = s => s ? `<div class="sp-top-card" data-speaker="${s.speaker}">
+      <div class="sp-top-hd"><span class="sp-avatar ${s.speaker === '张升民' ? 'zs' : 'xi'}">${s.speaker.slice(0, 1)}</span>
+      <div><b>${s.speaker}${s.speaker === '张升民' ? '副主席' : '主席'}</b><span>${s.date} · ${s.kind}</span></div>
+      <span class="sp-top-new">最新</span></div>
+      <div class="sp-top-title">${s.title}</div>
+      <a class="text-btn" href="${s.link.url}" target="_blank" rel="noopener">阅读官方原文 →</a>
+    </div>` : '';
+    top.innerHTML = card(xi) + card(zs);
+    top.querySelectorAll('.sp-top-card').forEach(c => c.addEventListener('click', e => {
+      if (e.target.closest('a')) return;
+      state.speechSpeaker = c.dataset.speaker;
+      $('#speechSpeaker').value = state.speechSpeaker;
+      renderSpeeches();
+    }));
+  }
+  const kw = state.speechKeyword.trim().toLowerCase();
+  const knownKinds = new Set(['重要讲话', '署名文章', '重要指示', '宣讲报告', '致辞', '贺信']);
+  let filtered = list.filter(s => {
+    if (state.speechSpeaker !== 'all' && s.speaker !== state.speechSpeaker) return false;
+    if (state.speechKind !== 'all') {
+      if (state.speechKind === '其他' ? knownKinds.has(s.kind) : s.kind !== state.speechKind) return false;
+    }
+    if (state.speechTheme !== 'all' && s.theme !== state.speechTheme) return false;
+    if (kw && !(s.title + ' ' + s.speaker + ' ' + s.theme + ' ' + s.points.join('')).toLowerCase().includes(kw)) return false;
+    return true;
+  });
+  const meta = $('#speechMeta');
+  if (meta) meta.textContent = `共 ${filtered.length} 篇 · 习近平 ${filtered.filter(s => s.speaker === '习近平').length} 篇 · 张升民 ${filtered.filter(s => s.speaker === '张升民').length} 篇`;
+  const box = $('#speechList');
+  if (!box) return;
+  if (!filtered.length) { box.innerHTML = '<div class="notice-bar">当前筛选条件下暂无讲话，请重置筛选。</div>'; return; }
+  box.innerHTML = filtered.map(s => `<div class="speech-card">
+    <div class="sp-meta">
+      <span class="sp-avatar ${s.speaker === '张升民' ? 'zs' : 'xi'}">${s.speaker.slice(0, 1)}</span>
+      <span class="sp-speaker">${s.speaker}<small>${s.role}</small></span>
+      <span class="sp-kind">${s.kind}</span>
+      <span class="sp-theme">${s.theme}</span>
+      <span class="mc-date">${s.date}</span>
+    </div>
+    <div class="mc-title">${s.title}</div>
+    <div class="mc-org">来源：<b>${s.org}</b></div>
+    <div class="mc-points"><div class="mc-points-head">核心要点（摘自官方原文）</div><ul>${s.points.map(p => `<li>${p}</li>`).join('')}</ul></div>
+    <div class="mc-use"><b>申论应用：</b>${s.use}</div>
+    <a class="mc-link" href="${s.link.url}" target="_blank" rel="noopener">${s.link.label} ↗</a>
+  </div>`).join('');
 }
 
 /* ---------- 时政要闻 ---------- */
@@ -863,11 +1014,12 @@ const NAV_GROUPS = [
     { view: 'progress', name: '学习进度打卡', icon: '◐', color: '#16a085', count: '', desc: '自动记录已学日课、已读材料与收藏金句，本机保存，形成复习闭环。' }
   ]},
   { el: '#navGroup2', items: [
-    { view: 'affairs', name: '时政要闻速览', icon: '◉', color: '#c0392b', count: AFFAIRS.length + ' 条', desc: '习近平最新讲话、中央政治局与全国人大常委会决议、新华社权威述评及近期重大时事，持续滚动更新。' },
+    { view: 'speeches', name: '重要讲话专题', icon: '★', color: '#9c1c1c', count: (typeof LEADER_SPEECHES !== 'undefined' ? LEADER_SPEECHES.length : 0) + ' 篇', desc: '习近平主席重要讲话、重要文章与重要指示，张升民副主席等军委领导讲话与署名文章，集中收录、单独成栏。' },
+    { view: 'affairs', name: '时政要闻速览', icon: '◉', color: '#c0392b', count: AFFAIRS.length + ' 条', desc: '中央政治局与全国人大常委会决议、新华社权威述评及近期重大时事，按日滚动更新（领导人讲话另见「重要讲话专题」）。' },
     { view: 'library', name: '五位一体材料库', icon: '▤', color: '#2c5d8f', count: MATERIALS.length + ' 份', desc: '经济/政治/文化/社会/生态五类公文，支持层级、文种筛选与搜索。' },
     { view: 'topics', name: '主题·精神分类', icon: '◈', color: '#8e44ad', count: THEMES.length + '主题·' + SPIRITS.length + '精神', desc: '按政策主题与思想精神两条主线横向梳理，点击卡片看关联内容。' },
     { view: 'stats', name: '数据统计看板', icon: '▧', color: '#d68910', count: '6 图表', desc: '领域/层级/主题/精神/时政/文种分布图，关键词词云与热度排行。' },
-    { view: 'timeline', name: '政策时间轴', icon: '⌁', color: '#2980b9', count: MATERIALS.length + ' 份公文', desc: '全部公文按发布时间倒序排列，看清政策演进脉络（时政请见「时政要闻速览」）。' },
+    { view: 'timeline', name: '政策时间轴', icon: '⌁', color: '#2980b9', count: MATERIALS.length + ' 份公文', desc: '仅收录正式公文文种，按发布时间倒序、分月呈现政策演进脉络；不含新闻、讲话与解读。' },
     { view: 'hotwords', name: '申论热点词', icon: '✦', color: '#c0392b', count: ALL_WORDS.length + ' 词', desc: '高频考点词的内涵释义与作答应用角度，助力规范表达。' },
     { view: 'quotes', name: '每日金句', icon: '❝', color: '#b8912f', count: QUOTES.length + ' 条', desc: '按日轮换的经典论述，可收藏，用于开头结尾与论证。' }
   ]},
@@ -882,7 +1034,7 @@ const NAV_GROUPS = [
 ];
 
 const VIEW_NAME = {
-  home: '今日概览', nav: '导航中心', push: '每日推送存档', affairs: '时政要闻', library: '材料库',
+  home: '今日概览', nav: '导航中心', push: '每日推送存档', speeches: '重要讲话', affairs: '时政要闻', library: '材料库',
   topics: '主题分类', stats: '统计看板', timeline: '政策时间轴', hotwords: '热点词',
   quotes: '金句', mil: '军转特色', bj: '北京市情',
   progress: '学习进度', study: '理论日课', about: '使用说明'
@@ -902,10 +1054,12 @@ function initNavCenter() {
     g.items.forEach(it => {
       const card = document.createElement('div');
       card.className = 'nav-card';
+      card.dataset.newFor = it.view;
+      const isNew = state.dailyNewGroups && state.dailyNewGroups.has(it.view);
       card.innerHTML = `
         <div class="nc-icon" style="background:${it.color}">${it.icon}</div>
         <div class="nc-body">
-          <div class="nc-name">${it.name}${it.count ? `<span class="nc-count">${it.count}</span>` : ''}</div>
+          <div class="nc-name">${it.name}${it.count ? `<span class="nc-count">${it.count}</span>` : ''}${isNew ? '<span class="nc-new">今日更新</span>' : ''}</div>
           <div class="nc-desc">${it.desc}</div>
         </div>
         <span class="nc-arrow">→</span>`;
@@ -923,6 +1077,7 @@ function initNavCenter() {
     NAV_GROUPS.forEach(g => g.items.forEach(it => idx.push({ kind: 'view', label: '栏目', name: it.name, view: it.view, kw: it.name + it.desc })));
     ALL_WORDS.forEach(w => idx.push({ kind: 'word', label: '热点词', name: w.name, view: 'hotwords', kw: w.name + w.def, def: w.def }));
     MATERIALS.forEach(m => idx.push({ kind: 'material', label: '公文', name: m.title, view: 'library', domain: m.domain, kw: m.title + m.org + m.points.join('') }));
+    if (typeof LEADER_SPEECHES !== 'undefined') LEADER_SPEECHES.forEach(s => idx.push({ kind: 'speech', label: '讲话', name: s.title, view: 'speeches', kw: s.title + s.speaker + s.theme + ' ' + s.points.join('') }));
     AFFAIRS.forEach(a => idx.push({ kind: 'affair', label: '时政', name: a.title, view: 'affairs', kw: a.title + a.points.join('') }));
     QUOTES.forEach(q => idx.push({ kind: 'quote', label: '金句', name: q.text.slice(0, 40), view: 'quotes', kw: q.text + q.source }));
     return idx;
@@ -935,7 +1090,7 @@ function initNavCenter() {
     const safe = escHtml(kw).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return t.replace(new RegExp(safe, 'gi'), m => `<mark>${m}</mark>`);
   };
-  const kindClass = { view: 'k-view', word: 'k-word', material: 'k-material', affair: 'k-affair', quote: 'k-view' };
+  const kindClass = { view: 'k-view', word: 'k-word', material: 'k-material', speech: 'k-speech', affair: 'k-affair', quote: 'k-view' };
 
   // 搜索模式：site=站内（搜本网页已发布内容），web=全网（跳转到搜索引擎）
   let searchMode = 'site';
@@ -1200,13 +1355,21 @@ function initTimeline() {
     opt.textContent = ym.replace('-', '年') + '月';
     monthSel.appendChild(opt);
   });
+  const types = Array.from(new Set(MATERIALS.map(m => String(m.type || '').trim()).filter(Boolean))).sort();
+  const typeSel = $('#tlType');
+  if (typeSel) types.forEach(t => {
+    const opt = document.createElement('option');
+    opt.value = t; opt.textContent = t;
+    typeSel.appendChild(opt);
+  });
   const orgCount = { central: 0, npc: 0, ministry: 0, beijing: 0 };
   const dates = MATERIALS.map(m => String(m.date || '')).filter(Boolean).sort();
   MATERIALS.forEach(m => { orgCount[tlOrgOf(m)]++; });
   const stats = $('#timelineStats');
   if (stats) stats.innerHTML = `
     <div class="map-metrics">
-      <div><b>${MATERIALS.length}</b><span>全量公文</span></div>
+      <div><b>${MATERIALS.length}</b><span>全量公文（不含新闻）</span></div>
+      <div><b>${types.length}</b><span>公文文种</span></div>
       <div><b>${orgCount.central}</b><span>中共中央·国务院</span></div>
       <div><b>${orgCount.npc}</b><span>全国人大法律决定</span></div>
       <div><b>${orgCount.ministry + orgCount.beijing}</b><span>中央部委 ${orgCount.ministry} · 北京市 ${orgCount.beijing}</span></div>
@@ -1229,14 +1392,16 @@ function initTimeline() {
       if (state.tlOrg !== 'all' && tlOrgOf(m) !== state.tlOrg) return false;
       if (state.tlDomain !== 'all' && m.domain !== state.tlDomain) return false;
       if (state.tlMonth !== 'all' && String(m.date || '').slice(0, 7) !== state.tlMonth) return false;
+      if (state.tlType !== 'all' && String(m.type || '') !== state.tlType) return false;
       if (kw && !(m.title + ' ' + (m.org || '') + ' ' + (m.keyword || '')).toLowerCase().includes(kw)) return false;
       return true;
     }).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
     const meta = $('#tlMeta');
-    if (meta) meta.textContent = `共 ${list.length} 份公文` +
+    if (meta) meta.textContent = `共 ${list.length} 份公文（仅公文文种，不含新闻/讲话）` +
       (state.tlOrg !== 'all' ? ' · ' + TL_ORG_NAME[state.tlOrg] : '') +
       (state.tlDomain !== 'all' ? ' · ' + TL_DOMAIN_NAME[state.tlDomain] : '') +
-      (state.tlMonth !== 'all' ? ' · ' + state.tlMonth : '');
+      (state.tlMonth !== 'all' ? ' · ' + state.tlMonth : '') +
+      (state.tlType !== 'all' ? ' · 文种：' + state.tlType : '');
     if (!list.length) { box.innerHTML = '<div class="notice-bar">当前筛选条件下暂无公文，请重置筛选。</div>'; return; }
     const groups = new Map();
     list.forEach(m => {
@@ -1253,6 +1418,7 @@ function initTimeline() {
             <span class="tl-kind k-${o}">${TL_ORG_NAME[o]}</span>
             <span class="tl-date">${m.date}</span>
             <span class="tl-org">${m.org || ''}</span>
+            <span class="tl-kind k-type">${m.type || '公文'}</span>
             <span class="tl-kind k-domain">${TL_DOMAIN_NAME[m.domain] || ''}</span>
           </div>
           <div class="tl-title">${url ? `<a href="${url}" target="_blank" rel="noopener">${m.title} ↗</a>` : m.title}</div>
@@ -1263,11 +1429,12 @@ function initTimeline() {
   bind('#tlOrg', 'tlOrg', 'change');
   bind('#tlDomain', 'tlDomain', 'change');
   bind('#tlMonth', 'tlMonth', 'change');
+  bind('#tlType', 'tlType', 'change');
   bind('#tlKeyword', 'tlKeyword', 'input');
   const reset = $('#tlReset');
   if (reset) reset.addEventListener('click', () => {
-    state.tlOrg = 'all'; state.tlDomain = 'all'; state.tlMonth = 'all'; state.tlKeyword = '';
-    $('#tlOrg').value = 'all'; $('#tlDomain').value = 'all'; $('#tlMonth').value = 'all'; $('#tlKeyword').value = '';
+    state.tlOrg = 'all'; state.tlDomain = 'all'; state.tlMonth = 'all'; state.tlType = 'all'; state.tlKeyword = '';
+    $('#tlOrg').value = 'all'; $('#tlDomain').value = 'all'; $('#tlMonth').value = 'all'; $('#tlType').value = 'all'; $('#tlKeyword').value = '';
     render();
   });
   render();
@@ -1323,10 +1490,12 @@ function initProgress() { renderProgress(); }
 /* ---------- 启动 ---------- */
 document.addEventListener('DOMContentLoaded', () => {
   initNav();
+  renderDailyNew();
   initNavCenter();
   initPush();
   initBackTop();
   initHome();
+  initSpeeches();
   initAffairs();
   initLibrary();
   initTopics();

@@ -118,20 +118,71 @@ const spiritStat = SPIRITS.map(sp => ({
 const themeStatHtml = themeStat.map(t => `<span class="stat-chip">${esc(t.name)} <b>${t.value}</b></span>`).join('');
 const spiritStatHtml = spiritStat.map(sp => `<span class="stat-chip purple">${esc(sp.name)} <b>${sp.value}</b></span>`).join('');
 
+/* ==== 重要讲话专题：严格截至存档日，习近平主席与张升民副主席分开呈现 ==== */
+const speechesAll = (typeof LEADER_SPEECHES !== 'undefined' ? LEADER_SPEECHES : [])
+  .filter(s => (intakeLedger[s.id] || s.date) <= todayStamp)
+  .sort((a,b) => String(b.date || '').localeCompare(String(a.date || '')));
+const speechPick = speaker => speechesAll.find(s => s.speaker === speaker);
+const speechHighlight = [speechPick('习近平'), speechPick('张升民')].filter(Boolean);
+const speechHtml = speechHighlight.map(s => `
+  <div class="affair-item" style="border-left-color:${s.speaker === '张升民' ? '#2c5d8f' : '#9c1c1c'}">
+    <div class="af-meta">
+      <span class="af-cat" style="background:${s.speaker === '张升民' ? '#2c5d8f' : '#9c1c1c'}">${esc(s.speaker)}${s.speaker === '张升民' ? '副主席' : '主席'}</span>
+      <span class="af-cat" style="background:#b8912f">${esc(s.kind)}</span>
+      <span class="af-date">${esc(s.date)}</span>
+    </div>
+    <div class="af-title">${esc(s.title)}</div>
+    <div class="af-pts">${s.points.map(p => '· ' + esc(p)).join('<br>')}</div>
+    <div class="af-use"><b>申论应用：</b>${esc(s.use)}</div>
+    <a class="doc-link" href="${esc(s.link.url)}" target="_blank" rel="noopener">${esc(s.link.label)} ↗</a>
+  </div>`).join('');
+
+/* ==== 今日新增醒目提示（回放时按当日入库账本重建，绝不越界） ==== */
+const dailyNewCardHtml = (() => {
+  let groups = [], note = '';
+  if (!REPLAY && fetchInfo && fetchInfo.dailyNew) {
+    groups = fetchInfo.dailyNew.groups || [];
+    note = fetchInfo.dailyNew.note || '';
+  } else {
+    const pick = (arr, view) => arr.filter(x => (intakeLedger[x.id] || x.addedDate || x.date) === todayStamp).map(x => ({
+      title: x.title, date: x.date || todayStamp, url: x.link && x.link.url || x.url || ''
+    }));
+    const defs = [
+      ['重要讲话', speechesAll.filter(s => s.date === todayStamp)],
+      ['公文文件', pick(MATERIALS, 'library')],
+      ['时政要闻', pick(AFFAIRS, 'affairs')],
+      ['军转特色', pick(MIL_DATA, 'mil')],
+      ['北京市情', pick(BJ_DATA, 'bj')]
+    ];
+    groups = defs.filter(([, arr]) => arr.length).map(([name, arr]) => ({ name, items: arr }));
+    if (!REPLAY && speechesAll.length) note = `「重要讲话专题」已收录习近平主席 ${speechesAll.filter(s => s.speaker === '习近平').length} 篇、张升民副主席 ${speechesAll.filter(s => s.speaker === '张升民').length} 篇`;
+  }
+  const total = groups.reduce((n, g) => n + g.items.length, 0);
+  return `
+    <div class="doc-overview" style="background:#fff8ee;border-left:4px solid #9c1c1c;padding:10px 12px;border-radius:4px">
+      <b>📌 ${REPLAY ? '截至当日' : '今日'}更新提示：${todayStamp} 新增 ${total} 条</b>
+      （${groups.map(g => g.name + ' ' + g.items.length).join(' · ') || '当日无新增条目'}）${note ? '<br><b>栏目更新：</b>' + esc(note) : ''}
+    </div>
+    ${groups.map(g => `<div style="margin-top:10px">
+      <div style="font-size:12px;font-weight:700;color:#7d1414;border-bottom:1px solid #ead9b4;padding-bottom:4px">${esc(g.name)} · ${g.items.length} 条</div>
+      ${g.items.map(it => `<div style="font-size:11.8px;padding:4px 0;border-bottom:1px dotted #e8e2d8">${esc(it.date)} ${it.url ? `<a href="${esc(it.url)}" target="_blank" rel="noopener" style="color:#9c1c1c">${esc(it.title)} ↗</a>` : esc(it.title)}</div>`).join('')}
+    </div>`).join('')}`;
+})();
+
 /* ==== 官网抓取台账卡片：让用户直接确认"确实抓了、确实更新了" ==== */
 const fetchCardHtml = (() => {
   if (REPLAY) return `<div class="doc-overview">历史存档回放：<b>严格按截至 ${todayStamp} 的已入库公文、已发布时政、当日轮换金句/日课/热点词重建</b>，不含任何晚于该日的内容；在线完整版随时查阅最新动态。</div>`;
   if (!fetchInfo) return '<div class="doc-overview">本次未取得官网抓取台账，请查看脚本报错。</div>';
   const ok = fetchInfo.sources.filter(s => s.ok).length;
-  const added = fetchInfo.added || { affairs: [], mil: [], bj: [] };
+  const added = fetchInfo.added || { speeches: [], affairs: [], mil: [], bj: [] };
   const srcRows = fetchInfo.sources.map(s =>
     `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed #e8e2d8;font-size:11.5px"><span>${esc(s.name)}</span><span style="color:${s.ok ? '#2c5d8f' : '#9c1c1c'}">${s.ok ? `近7日 ${s.recent} 条 · 最新 ${esc(s.latestDate || '-')}` : '抓取失败：' + esc(s.error || '')}</span></div>`
   ).join('');
   return `
-    <div class="doc-overview">抓取时间 <b>${esc(fetchInfo.fetchedAt)}</b>（北京时间） · 官方源 <b>${ok}/${fetchInfo.sources.length}</b> 成功 · 本次增量：时政 <b>${added.affairs.length}</b> 条、军转专题 <b>${added.mil.length}</b> 条、北京市情 <b>${added.bj.length}</b> 条 · 政策待核实候选 ${(fetchInfo.policyCandidates || []).length} 条</div>
+    <div class="doc-overview">抓取时间 <b>${esc(fetchInfo.fetchedAt)}</b>（北京时间） · 官方源 <b>${ok}/${fetchInfo.sources.length}</b> 成功 · 本次增量：重要讲话 <b>${(added.speeches || []).length}</b> 篇、时政 <b>${added.affairs.length}</b> 条、军转专题 <b>${added.mil.length}</b> 条、北京市情 <b>${added.bj.length}</b> 条 · 政策待核实候选 ${(fetchInfo.policyCandidates || []).length} 条</div>
     ${srcRows}
     ${fetchInfo.policyAudit ? `<div style="margin-top:8px;font-size:11.5px;line-height:1.7;color:${fetchInfo.policyAudit.missing ? '#9c1c1c' : '#3a7d55'}"><b>中央政策覆盖审计：</b>中国政府网「最新政策」2026-06-01 以来共 ${fetchInfo.policyAudit.totalSinceJune} 条，已覆盖 ${fetchInfo.policyAudit.covered} 条，待核实 ${fetchInfo.policyAudit.missing} 条。</div>` : ''}
-    ${(added.affairs.length || added.mil.length || added.bj.length) ? `<div style="margin-top:10px;font-size:11.8px;color:#555;line-height:1.8"><b>本次新增条目：</b><br>${[...added.affairs, ...added.mil, ...added.bj].map(x => '· ' + esc(x.date + ' ' + x.title)).join('<br>')}</div>` : '<div style="margin-top:8px;font-size:11.5px;color:#999">今日官网无符合口径的新增条目（已核验，未编造）。</div>'}`;
+    ${((added.speeches || []).length || added.affairs.length || added.mil.length || added.bj.length) ? `<div style="margin-top:10px;font-size:11.8px;color:#555;line-height:1.8"><b>本次新增条目：</b><br>${[...(added.speeches || []), ...added.affairs, ...added.mil, ...added.bj].map(x => '· ' + esc(x.date + ' ' + x.title)).join('<br>')}</div>` : '<div style="margin-top:8px;font-size:11.5px;color:#999">今日官网无符合口径的新增条目（已核验，未编造）。</div>'}`;
 })();
 
 const docGroupsHtml = grouped.map(g => `
@@ -263,6 +314,11 @@ body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f2ec;c
     ${fetchCardHtml}
   </div>
 
+  <div class="card" style="border:1.5px solid #e7cfa1">
+    <h2>📌 ${REPLAY ? '截至当日' : '今日'}新增内容提示</h2>
+    ${dailyNewCardHtml}
+  </div>
+
   <div class="card">
     <h2>今日金句</h2>
     <div class="qmark">“</div>
@@ -272,8 +328,14 @@ body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f2ec;c
   </div>
 
   <div class="card">
-    <h2>时政要闻 · 最新讲话与会议精神</h2>
-    <div class="doc-overview">截至 ${todayStamp}，按发布时间取最新 ${affairsTop.length} 条，涵盖习近平最新讲话、中央全会/人大决议、《求是》等权威媒体文章与重大时事，均附原文链接。</div>
+    <h2>重要讲话 · 习近平主席与张升民副主席</h2>
+    <div class="doc-overview">本栏专收领导人<b>本人讲话、署名文章、重要指示与宣讲报告</b>原文；截至 ${todayStamp} 累计收录 ${speechesAll.length} 篇（习近平 ${speechesAll.filter(s => s.speaker === '习近平').length} 篇、张升民 ${speechesAll.filter(s => s.speaker === '张升民').length} 篇），网页端「重要讲话专题」可按主讲人、文体与主题检索全部原文。</div>
+    ${speechHtml}
+  </div>
+
+  <div class="card">
+    <h2>时政要闻 · 会议决议与重大时事</h2>
+    <div class="doc-overview">截至 ${todayStamp}，按发布时间取最新 ${affairsTop.length} 条，涵盖中央全会/人大决议、《求是》等权威媒体文章与重大时事，均附原文链接；领导人讲话原文另见上一栏「重要讲话」。</div>
     ${affairsHtml}
   </div>
 
@@ -328,7 +390,7 @@ body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f2ec;c
 
   <div class="card" style="text-align:center;background:linear-gradient(135deg,#9c1c1c,#7d1414);color:#fff;border:none">
     <div style="font-size:15px;font-weight:700;margin-bottom:8px">在线完整版 · 手机电脑均可打开</div>
-    <div style="font-size:12px;opacity:.9;line-height:1.7;margin-bottom:14px">全部栏目随时查阅 · 学习进度打卡 · 政策时间轴<br>每日 12:00 与官网抓取同步更新</div>
+    <div style="font-size:12px;opacity:.9;line-height:1.7;margin-bottom:14px">重要讲话专题 · 每日新增提示 · 纯公文政策时间轴<br>全部栏目随时查阅 · 每日 12:00 与官网抓取同步更新</div>
     <a href="${SHARE_LINK}" style="display:inline-block;background:#fff;color:#9c1c1c;padding:9px 20px;border-radius:22px;text-decoration:none;font-size:13px;font-weight:700">打开在线复习网页 →</a>
     <div style="font-size:10px;opacity:.8;margin-top:12px;word-break:break-all">${esc(SHARE_LINK)}</div>
   </div>
@@ -453,6 +515,8 @@ try {
   const verifyScript = path.join(base, 'verify_online.js');
   if (process.env.GITHUB_ACTIONS) {
     console.log('GitHub Actions 环境：线上校验由工作流在 git push 后执行');
+  } else if (process.env.SKIP_SYNC === '1') {
+    console.log('SKIP_SYNC=1：本次跳过线上校验（批量回放或手工同步场景）');
   } else if (fs.existsSync(verifyScript)) {
     console.log('正在核验 GitHub Pages 线上实际内容…');
     const vout = execFileSync('node', [verifyScript], { encoding: 'utf8', timeout: 300000 });
