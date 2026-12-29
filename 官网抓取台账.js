@@ -1,7 +1,7 @@
 /* 由 fetch_official.js 自动生成，供网页读取每日真实抓取结果 */
 const FETCH_LEDGER = {
   "date": "2026-12-29",
-  "fetchedAt": "2026-12-29 17:55:41",
+  "fetchedAt": "2026-12-29 17:10:42",
   "sources": [
     {
       "id": "gov_policy",
@@ -27,7 +27,7 @@ const FETCH_LEDGER = {
       "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/",
       "ok": true,
       "total": 999,
-      "recent": 43,
+      "recent": 39,
       "latestDate": "2026-12-29"
     },
     {
@@ -52,8 +52,10 @@ const FETCH_LEDGER = {
       "id": "mva_news",
       "name": "退役军人事务部·本部信息",
       "url": "https://www.mva.gov.cn/sy/xx/bnxx/",
-      "ok": false,
-      "error": "HTTP 403"
+      "ok": true,
+      "total": 15,
+      "recent": 2,
+      "latestDate": "2026-12-25"
     },
     {
       "id": "npc_law",
@@ -123,32 +125,9 @@ const FETCH_LEDGER = {
     "speeches": [],
     "affairs": [],
     "mil": [],
-    "bj": [
-      {
-        "date": "2026-12-29",
-        "title": "北京市住房和城乡建设委员会 北京市市场监督管理局关于修订《北京市住房租赁合同》示范文本的通知",
-        "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261229_5026723.html"
-      },
-      {
-        "date": "2026-12-29",
-        "title": "12月26日地铁22号线开通 北京通州站地区出行提示",
-        "url": "https://www.beijing.gov.cn/ywdt/gzdt/202612/t20261229_5026656.html"
-      }
-    ]
+    "bj": []
   },
   "policyCandidates": [
-    {
-      "title": "北京市住房和城乡建设委员会 北京市市场监督管理局关于修订《北京市住房租赁合同》示范文本的通知",
-      "date": "2026-12-29",
-      "org": "北京市人民政府",
-      "level": 2,
-      "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261229_5026723.html",
-      "sourceId": "bj_policy",
-      "label": "北京市政府·政策原文",
-      "excerpt": [
-        "京建发〔2026〕634号各区住房城乡建设委、北京经济技术开发区开发建设局，各区市场监管局、北京经济技术开发区商务金融局、房山区燕山市场监管分局、市市场监管局机场分局，各有关单位： 为进一步维护住房租赁当事人合法权益。"
-      ]
-    },
     {
       "title": "北京市广播电视局关于印发 《北京市“十五五”时期广播电视和网络视听发展规划》的通知",
       "date": "2026-12-29",
@@ -174,10 +153,8 @@ const FETCH_LEDGER = {
       ]
     }
   ],
-  "detailsFetched": 5,
-  "errors": [
-    "退役军人事务部·本部信息: HTTP 403"
-  ],
+  "detailsFetched": 2,
+  "errors": [],
   "policyAudit": {
     "totalSinceJune": 71,
     "covered": 71,
@@ -188,13 +165,13 @@ const FETCH_LEDGER = {
     "MATERIALS": 161,
     "AFFAIRS": 64,
     "MIL_DATA": 14,
-    "BJ_DATA": 20,
+    "BJ_DATA": 18,
     "LEADER_SPEECHES": 24,
     "latestAffairDate": "2026-12-29"
   },
   "dailyNew": {
     "date": "2026-12-29",
-    "total": 15,
+    "total": 13,
     "note": "新建「重要讲话专题」，集中收录习近平主席与张升民副主席等讲话/文章 24 篇（含历史回溯）",
     "groups": [
       {
@@ -297,26 +274,6 @@ const FETCH_LEDGER = {
             "added": "2026-12-29",
             "title": "人工智能法草案提请全国人大常委会会议初次审议",
             "url": "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261228_459499.html"
-          }
-        ]
-      },
-      {
-        "view": "bj",
-        "name": "北京市情",
-        "items": [
-          {
-            "view": "bj",
-            "date": "2026-12-29",
-            "added": "",
-            "title": "北京市住房和城乡建设委员会 北京市市场监督管理局关于修订《北京市住房租赁合同》示范文本的通知",
-            "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261229_5026723.html"
-          },
-          {
-            "view": "bj",
-            "date": "2026-12-29",
-            "added": "",
-            "title": "12月26日地铁22号线开通 北京通州站地区出行提示",
-            "url": "https://www.beijing.gov.cn/ywdt/gzdt/202612/t20261229_5026656.html"
           }
         ]
       }

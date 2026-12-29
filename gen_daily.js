@@ -3,6 +3,9 @@ const fs = require('fs');
 const path = require('path');
 
 const base = __dirname;
+const PRIVATE_DIR = process.env.SHENLUN_PRIVATE_DIR
+  || (fs.existsSync('/workspace/juanguan-private') ? '/workspace/juanguan-private'
+    : (process.env.GITHUB_ACTIONS ? require('os').tmpdir() : require('path').join(require('os').homedir(), '.shenlun-private')));
 // 在线完整版公网链接（GitHub Pages 为唯一权威线上地址）
 const SHARE_LINK = 'https://yylgg.github.io/shenlun/';
 
@@ -63,7 +66,7 @@ const qa = qaAvail[qai];
 // 今日推送只展示当天新入库的政策；历史公文不再重复出现，改由站内搜索/材料库查阅。
 let intakeLedger = {};
 // 优先读项目目录内的账本（随文件同步到 GitHub，Actions 环境也能读到），回退私有目录
-for (const ledgerPath of [path.join(base, '入库日期.json'), '/workspace/juanguan-private/入库日期.json']) {
+for (const ledgerPath of [path.join(base, '入库日期.json'), path.join(PRIVATE_DIR, '入库日期.json')]) {
   try { intakeLedger = JSON.parse(fs.readFileSync(ledgerPath, 'utf8')); break; } catch (e) {}
 }
 const visibleDocs = MATERIALS.filter(mm => (intakeLedger[mm.id] || mm.date) <= todayStamp);
@@ -427,9 +430,6 @@ console.log('归档清单已更新:', archives.length, '份推送');
 
 /* ==== 每日修改日志：仅写入本机私有目录（不发布到线上） ==== */
 const dateStr = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-const PRIVATE_DIR = process.env.SHENLUN_PRIVATE_DIR
-  || (fs.existsSync('/workspace/juanguan-private') ? '/workspace/juanguan-private'
-    : (process.env.GITHUB_ACTIONS ? require('os').tmpdir() : require('path').join(require('os').homedir(), '.shenlun-private')));
 if (!fs.existsSync(PRIVATE_DIR)) fs.mkdirSync(PRIVATE_DIR, { recursive: true });
 const STATE_FILE = path.join(PRIVATE_DIR, '修改日志_state.json');
 const LOG_FILE = path.join(PRIVATE_DIR, '修改日志.md');
@@ -455,7 +455,7 @@ const logHtml = '<!DOCTYPE html>\n<html lang="zh-CN">\n<head><meta charset="UTF-
 fs.writeFileSync(path.join(PRIVATE_DIR, '修改日志.html'), logHtml, 'utf8');
 console.log('修改日志已更新:', dateStr);
 
-/* ==== 每日自动重建离线单文件版（放 /workspace 供下载，永不依赖链接） ==== */
+/* ==== 每日自动重建离线单文件版（放站点目录的上级供下载，永不依赖链接） ==== */
 try {
   require('child_process').execSync('node "' + path.join(base, 'build_offline.js') + '"', { stdio: 'ignore' });
   console.log('离线单文件版已重建');
