@@ -3,8 +3,8 @@
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
 
-const LEVEL_NAME = { 1: '一级·中央', 2: '二级·部委', 3: '三级·省级', 4: '参考·媒体' };
-const LEVEL_SHORT = { 1: '中共中央/国务院', 2: '中央部委', 3: '省级政府', 4: '权威媒体话题' };
+const LEVEL_NAME = { 1: '中央级', 2: '北京市级', 3: '省级', 4: '参考' };
+const LEVEL_SHORT = { 1: '中央级（中共中央/国务院/部委）', 2: '省级（北京市）', 3: '省级政府', 4: '权威媒体话题' };
 
 const state = {
   domain: 'all',
@@ -1209,7 +1209,7 @@ function initTimeline() {
       <div><b>${MATERIALS.length}</b><span>全量公文</span></div>
       <div><b>${orgCount.central}</b><span>中共中央·国务院</span></div>
       <div><b>${orgCount.npc}</b><span>全国人大法律决定</span></div>
-      <div><b>${orgCount.ministry}</b><span>中央部委 / 北京市 ${orgCount.ministry + orgCount.beijing}</span></div>
+      <div><b>${orgCount.ministry + orgCount.beijing}</b><span>中央部委 ${orgCount.ministry} · 北京市 ${orgCount.beijing}</span></div>
     </div>
     <div style="font-size:12px;color:var(--ink-2)">覆盖区间：<b>${dates[0] || '-'}</b> 至 <b>${dates[dates.length - 1] || '-'}</b> · 共 <b>${months.length}</b> 个月 · 全部公文均附官方原文链接</div>`;
   const cov = $('#timelineCoverage');
