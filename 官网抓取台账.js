@@ -1,7 +1,7 @@
 /* 由 fetch_official.js 自动生成，供网页读取每日真实抓取结果 */
 const FETCH_LEDGER = {
-  "date": "2026-12-29",
-  "fetchedAt": "2026-12-29 20:05:14",
+  "date": "2026-12-30",
+  "fetchedAt": "2026-12-30 12:02:55",
   "sources": [
     {
       "id": "gov_policy",
@@ -18,24 +18,26 @@ const FETCH_LEDGER = {
       "url": "https://www.gov.cn/yaowen/liebiao/YAOWENLIEBIAO.json",
       "ok": true,
       "total": 400,
-      "recent": 55,
-      "latestDate": "2026-12-29"
+      "recent": 56,
+      "latestDate": "2026-12-30"
     },
     {
       "id": "bj_policy",
       "name": "北京市政府·政策文件",
       "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/",
-      "ok": false,
-      "error": "fetch failed"
+      "ok": true,
+      "total": 999,
+      "recent": 42,
+      "latestDate": "2026-12-30"
     },
     {
       "id": "bj_news",
       "name": "北京市政府·要闻动态",
       "url": "https://www.beijing.gov.cn/ywdt/",
       "ok": true,
-      "total": 113,
-      "recent": 38,
-      "latestDate": "2026-12-29"
+      "total": 111,
+      "recent": 34,
+      "latestDate": "2026-12-30"
     },
     {
       "id": "bj_leaders",
@@ -43,15 +45,17 @@ const FETCH_LEDGER = {
       "url": "https://www.beijing.gov.cn/ywdt/dzyjs/",
       "ok": true,
       "total": 30,
-      "recent": 6,
+      "recent": 2,
       "latestDate": "2026-12-26"
     },
     {
       "id": "mva_news",
       "name": "退役军人事务部·本部信息",
       "url": "https://www.mva.gov.cn/sy/xx/bnxx/",
-      "ok": false,
-      "error": "HTTP 403"
+      "ok": true,
+      "total": 15,
+      "recent": 3,
+      "latestDate": "2026-12-29"
     },
     {
       "id": "npc_law",
@@ -77,7 +81,7 @@ const FETCH_LEDGER = {
       "url": "http://www.npc.gov.cn/npc/c2/c183/c199/",
       "ok": true,
       "total": 30,
-      "recent": 20,
+      "recent": 18,
       "latestDate": "2026-12-28"
     },
     {
@@ -87,7 +91,7 @@ const FETCH_LEDGER = {
       "ok": true,
       "total": 30,
       "recent": 30,
-      "latestDate": "2026-12-29"
+      "latestDate": "2026-12-30"
     },
     {
       "id": "mod_qwfb",
@@ -96,7 +100,7 @@ const FETCH_LEDGER = {
       "ok": true,
       "total": 6,
       "recent": 6,
-      "latestDate": "2026-12-29"
+      "latestDate": "2026-12-30"
     },
     {
       "id": "mod_news",
@@ -105,7 +109,7 @@ const FETCH_LEDGER = {
       "ok": true,
       "total": 28,
       "recent": 6,
-      "latestDate": "2026-12-29"
+      "latestDate": "2026-12-30"
     },
     {
       "id": "mod_xi",
@@ -122,43 +126,117 @@ const FETCH_LEDGER = {
     "affairs": [
       {
         "id": "a39",
-        "date": "2026-12-29",
-        "title": "十四届全国人大四次会议8406件代表建议全部办理完毕",
-        "url": "https://www.gov.cn/yaowen/liebiao/202612/content_7089939.htm",
+        "date": "2026-12-30",
+        "title": "国家主席习近平将发表二〇二七年新年贺词",
+        "url": "https://www.gov.cn/yaowen/liebiao/202612/content_7090005.htm",
         "points": [
-          "十四届全国人大常委会第二十六次会议12月29日听取全国人大常委会代表工作委员会关于十四届全国人大四次会议代表建议、批评和意见办理情况的报告。"
+          "国家主席习近平将于31日晚7时通过中央广播电视总台和互联网，发表二〇二七年新年贺词。"
         ]
       },
       {
         "id": "a40",
-        "date": "2026-12-29",
-        "title": "党的二十届五中全会主要文件外文版和民族文版出版发行",
-        "url": "https://www.gov.cn/yaowen/liebiao/202612/content_7089930.htm",
+        "date": "2026-12-30",
+        "title": "包容增长，让发展成果更多更公平惠及各国人民——深入学习领会习近平主席二十国集团领导人峰会重要讲话述评之四",
+        "url": "https://www.gov.cn/yaowen/liebiao/202612/content_7089986.htm",
         "points": [
-          "《中国共产党第二十届中央委员会第五次全体会议公报》《中共中央关于持之以恒推进全面从严治党若干重大问题的决定》《关于〈中共中央关于持之以恒推进全面从严治党若干重大问题的决定〉的说明》的英文、法文、西班牙文、日文、俄文、德文、阿拉伯文、葡萄牙文、越南文、老挝文等10种外文版已由中央编译出版社、外文出版社…"
+          "二十国集团（G20）领导人第二十一次峰会日前在美国迈阿密举行。",
+          "习近平主席围绕“增长和去监管”“能源富足”和“创新”议题，发表重要讲话，议题各有侧重，关切一以贯之：世界如何实现发展，发展机遇如何共享，发展成果如何更多更公平惠及各国人民？"
+        ]
+      },
+      {
+        "id": "a41",
+        "date": "2026-12-30",
+        "title": "聚焦教师法修订草案三大看点",
+        "url": "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261230_459803.html",
+        "points": [
+          "聚焦教师法修订草案三大看点_中国人大网"
+        ]
+      },
+      {
+        "id": "a42",
+        "date": "2026-12-30",
+        "title": "推动教师队伍高质量发展",
+        "url": "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261230_459782.html",
+        "points": [
+          "推动教师队伍高质量发展_中国人大网"
+        ]
+      },
+      {
+        "id": "a43",
+        "date": "2026-12-30",
+        "title": "国家主席习近平将发表二〇二七年新年贺词",
+        "url": "http://www.mod.gov.cn/gfbw/sy/tt_214026/16508569.html",
+        "points": [
+          "国家主席习近平将发表二〇二七年新年贺词 - 中华人民共和国国防部"
         ]
       }
     ],
     "mil": [],
     "bj": [
       {
-        "date": "2026-12-29",
-        "title": "北京农安专家团队再赴和田 技术帮扶促提升",
-        "url": "https://www.beijing.gov.cn/ywdt/gzdt/202612/t20261229_5026792.html"
+        "date": "2026-12-30",
+        "title": "北京市经济和信息化局关于印发《北京市“十五五”时期制造业绿色低碳化发展实施方案》的通知",
+        "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261230_5028118.html"
       },
       {
-        "date": "2026-12-29",
-        "title": "走进田间看标准！北京市举办“安优鲜”草莓示范基地观摩活动",
-        "url": "https://www.beijing.gov.cn/ywdt/gzdt/202612/t20261229_5026788.html"
+        "date": "2026-12-30",
+        "title": "开局之年 奋楫扬帆——2026年以来北京经济社会高质量发展综述",
+        "url": "https://www.beijing.gov.cn/ywdt/gzdt/202612/t20261230_5027869.html"
       }
     ]
   },
-  "policyCandidates": [],
-  "detailsFetched": 4,
-  "errors": [
-    "北京市政府·政策文件: fetch failed",
-    "退役军人事务部·本部信息: HTTP 403"
+  "policyCandidates": [
+    {
+      "title": "北京市经济和信息化局关于印发《北京市“十五五”时期制造业绿色低碳化发展实施方案》的通知",
+      "date": "2026-12-30",
+      "org": "北京市人民政府",
+      "level": 2,
+      "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261230_5028118.html",
+      "sourceId": "bj_policy",
+      "label": "北京市政府·政策原文",
+      "excerpt": [
+        "京经信发〔2026〕65号各相关单位:现将《北京市十五五时期制造业绿色低碳化发展实施方案》印发给你们,请结合实际认真贯彻落实。"
+      ]
+    },
+    {
+      "title": "北京市住房和城乡建设委员会 北京市市场监督管理局关于修订《北京市住房租赁合同》示范文本的通知",
+      "date": "2026-12-29",
+      "org": "北京市人民政府",
+      "level": 2,
+      "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261229_5026723.html",
+      "sourceId": "bj_policy",
+      "label": "北京市政府·政策原文",
+      "excerpt": [
+        "京建发〔2026〕634号各区住房城乡建设委、北京经济技术开发区开发建设局，各区市场监管局、北京经济技术开发区商务金融局、房山区燕山市场监管分局、市市场监管局机场分局，各有关单位： 为进一步维护住房租赁当事人合法权益。"
+      ]
+    },
+    {
+      "title": "北京市广播电视局关于印发 《北京市“十五五”时期广播电视和网络视听发展规划》的通知",
+      "date": "2026-12-29",
+      "org": "北京市人民政府",
+      "level": 2,
+      "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261229_5026247.html",
+      "sourceId": "bj_policy",
+      "label": "北京市政府·政策原文",
+      "excerpt": [
+        "各相关单位：按照全市十五五规划编制有关工作要求，为推动十五五时期北京市广播电视和网络视听行业高质量发展，市广电局牵头编制了《北京市十五五时期广播电视和网络视听发展规划》。"
+      ]
+    },
+    {
+      "title": "北京市规划和自然资源委员会关于进一步做好本市建设工程档案管理工作的通知",
+      "date": "2026-12-25",
+      "org": "北京市人民政府",
+      "level": 2,
+      "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261225_5016718.html",
+      "sourceId": "bj_policy",
+      "label": "北京市政府·政策原文",
+      "excerpt": [
+        "落实建设工程档案同步归档工程建设单位应当根据工程建设进度及时收集、整理建设工程各环节文件材料，确保归档进度与工程建设进度同步，并定期督促、查验勘察、设计、施工、监理等有关单位建设工程文件材料收集、整理和归档情况。"
+      ]
+    }
   ],
+  "detailsFetched": 11,
+  "errors": [],
   "policyAudit": {
     "totalSinceJune": 71,
     "covered": 71,
@@ -166,17 +244,17 @@ const FETCH_LEDGER = {
     "items": []
   },
   "totals": {
-    "MATERIALS": 161,
-    "AFFAIRS": 66,
+    "MATERIALS": 164,
+    "AFFAIRS": 69,
     "MIL_DATA": 14,
     "BJ_DATA": 20,
     "LEADER_SPEECHES": 24,
-    "latestAffairDate": "2026-12-29"
+    "latestAffairDate": "2026-12-30"
   },
   "dailyNew": {
-    "date": "2026-12-29",
-    "total": 17,
-    "note": "新建「重要讲话专题」，集中收录习近平主席与张升民副主席等讲话/文章 24 篇（含历史回溯）",
+    "date": "2026-12-30",
+    "total": 9,
+    "note": "",
     "groups": [
       {
         "view": "library",
@@ -185,72 +263,23 @@ const FETCH_LEDGER = {
           {
             "view": "library",
             "date": "2026-12-28",
-            "added": "2026-12-29",
-            "title": "中共中央办公厅印发《国家哲学社会科学发展“十五五”规划》",
-            "url": "https://www.gov.cn/zhengce/202612/content_7089847.htm"
+            "added": "2026-12-30",
+            "title": "国家发展改革委 财政部关于2027年实施大规模设备更新和消费品以旧换新政策的通知",
+            "url": "https://www.gov.cn/zhengce/zhengceku/202612/content_7089956.htm"
           },
           {
             "view": "library",
             "date": "2026-12-28",
-            "added": "2026-12-29",
-            "title": "国务院办公厅关于印发《全民科学素质行动规划纲要实施方案》的通知",
-            "url": "https://www.gov.cn/zhengce/content/202612/content_7089830.htm"
+            "added": "2026-12-30",
+            "title": "关于延续并优化实施财政金融协同促内需政策有关工作的通知",
+            "url": "https://www.gov.cn/zhengce/zhengceku/202612/content_7089947.htm"
           },
           {
             "view": "library",
-            "date": "2026-12-28",
-            "added": "2026-12-29",
-            "title": "教育部 财政部关于进一步推进义务教育薄弱环节改善与能力提升工作的意见",
-            "url": "https://www.gov.cn/zhengce/zhengceku/202612/content_7089864.htm"
-          },
-          {
-            "view": "library",
-            "date": "2026-12-24",
-            "added": "2026-12-29",
-            "title": "中共中央办公厅 国务院办公厅印发《关于做好2027年元旦春节期间有关工作的通知》",
-            "url": "https://www.gov.cn/zhengce/202612/content_7089648.htm"
-          },
-          {
-            "view": "library",
-            "date": "2026-11-06",
-            "added": "2026-12-29",
-            "title": "中华人民共和国检察公益诉讼法",
-            "url": "http://www.npc.gov.cn/npc/c2/c30834/202611/t20261106_458538.html"
-          },
-          {
-            "view": "library",
-            "date": "2026-11-06",
-            "added": "2026-12-29",
-            "title": "中华人民共和国南极活动与环境保护法",
-            "url": "http://www.npc.gov.cn/npc/c2/c30834/202611/t20261106_458555.html"
-          },
-          {
-            "view": "library",
-            "date": "2026-11-06",
-            "added": "2026-12-29",
-            "title": "中华人民共和国水法",
-            "url": "http://www.npc.gov.cn/npc/c2/c30834/202611/t20261106_458535.html"
-          },
-          {
-            "view": "library",
-            "date": "2026-11-06",
-            "added": "2026-12-29",
-            "title": "中华人民共和国反跨境腐败法",
-            "url": "http://www.npc.gov.cn/npc/c2/c30834/202611/t20261106_458563.html"
-          },
-          {
-            "view": "library",
-            "date": "2026-11-06",
-            "added": "2026-12-29",
-            "title": "全国人民代表大会常务委员会关于修改《中华人民共和国突发事件应对法》等十五部法律的决定",
-            "url": "http://www.npc.gov.cn/npc/c2/c30834/202611/t20261106_458549.html"
-          },
-          {
-            "view": "library",
-            "date": "2026-11-06",
-            "added": "2026-12-29",
-            "title": "全国人民代表大会常务委员会关于批准《关于成立世界人工智能合作组织的协定》的决定",
-            "url": "http://www.npc.gov.cn/npc/c2/c30834/202611/t20261106_458551.html"
+            "date": "2026-12-29",
+            "added": "2026-12-30",
+            "title": "北京市人民政府关于印发《“十五五”时期健康北京建设规划》的通知",
+            "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261229_5026776.html"
           }
         ]
       },
@@ -260,38 +289,31 @@ const FETCH_LEDGER = {
         "items": [
           {
             "view": "affairs",
-            "date": "2026-12-28",
-            "added": "2026-12-29",
-            "title": "中央军委发出通知 部署军队出席党的二十一大代表选举工作",
-            "url": "https://news.gmw.cn/2026-12/29/content_39179373.htm"
-          },
-          {
-            "view": "affairs",
-            "date": "2026-12-28",
-            "added": "2026-12-29",
-            "title": "李强出席澜沧江-湄公河合作第五次领导人会议",
-            "url": "https://www.gov.cn/yaowen/liebiao/202612/content_7089819.htm"
-          },
-          {
-            "view": "affairs",
-            "date": "2026-12-28",
-            "added": "2026-12-29",
-            "title": "人工智能法草案提请全国人大常委会会议初次审议",
-            "url": "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261228_459499.html"
-          },
-          {
-            "view": "affairs",
-            "date": "2026-12-29",
+            "date": "2026-12-30",
             "added": "",
-            "title": "十四届全国人大四次会议8406件代表建议全部办理完毕",
-            "url": "https://www.gov.cn/yaowen/liebiao/202612/content_7089939.htm"
+            "title": "国家主席习近平将发表二〇二七年新年贺词",
+            "url": "https://www.gov.cn/yaowen/liebiao/202612/content_7090005.htm"
           },
           {
             "view": "affairs",
-            "date": "2026-12-29",
+            "date": "2026-12-30",
             "added": "",
-            "title": "党的二十届五中全会主要文件外文版和民族文版出版发行",
-            "url": "https://www.gov.cn/yaowen/liebiao/202612/content_7089930.htm"
+            "title": "包容增长，让发展成果更多更公平惠及各国人民——深入学习领会习近平主席二十国集团领导人峰会重要讲话述评之四",
+            "url": "https://www.gov.cn/yaowen/liebiao/202612/content_7089986.htm"
+          },
+          {
+            "view": "affairs",
+            "date": "2026-12-30",
+            "added": "",
+            "title": "聚焦教师法修订草案三大看点",
+            "url": "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261230_459803.html"
+          },
+          {
+            "view": "affairs",
+            "date": "2026-12-30",
+            "added": "",
+            "title": "推动教师队伍高质量发展",
+            "url": "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261230_459782.html"
           }
         ]
       },
@@ -301,17 +323,17 @@ const FETCH_LEDGER = {
         "items": [
           {
             "view": "bj",
-            "date": "2026-12-29",
+            "date": "2026-12-30",
             "added": "",
-            "title": "北京农安专家团队再赴和田 技术帮扶促提升",
-            "url": "https://www.beijing.gov.cn/ywdt/gzdt/202612/t20261229_5026792.html"
+            "title": "北京市经济和信息化局关于印发《北京市“十五五”时期制造业绿色低碳化发展实施方案》的通知",
+            "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261230_5028118.html"
           },
           {
             "view": "bj",
-            "date": "2026-12-29",
+            "date": "2026-12-30",
             "added": "",
-            "title": "走进田间看标准！北京市举办“安优鲜”草莓示范基地观摩活动",
-            "url": "https://www.beijing.gov.cn/ywdt/gzdt/202612/t20261229_5026788.html"
+            "title": "开局之年 奋楫扬帆——2026年以来北京经济社会高质量发展综述",
+            "url": "https://www.beijing.gov.cn/ywdt/gzdt/202612/t20261230_5027869.html"
           }
         ]
       }
