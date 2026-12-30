@@ -20,6 +20,21 @@ const todayStamp = REPLAY ? argDate : (() => {
   return `${b.getUTCFullYear()}-${String(b.getUTCMonth() + 1).padStart(2, '0')}-${String(b.getUTCDate()).padStart(2, '0')}`;
 })();
 
+/* ==== 当日已完成守卫：主任务已成功产出当日推送与台账时，迟到的兜底任务直接跳过 ====
+ * 避免同一天二次抓取覆盖台账（如 12:02 成功 13/13，19:37 二次抓取遇 403 变成 12/13）。
+ * 仅作用于正常每日链路；历史回放（传日期参数）与 FORCE_DAILY=1 强制重跑不受影响。
+ */
+const GUARD_SKIP = !REPLAY && process.env.FORCE_DAILY !== '1' && (() => {
+  try {
+    const led = JSON.parse(fs.readFileSync(path.join(base, '官网抓取台账.json'), 'utf8'));
+    return led.date === todayStamp && fs.existsSync(path.join(base, `今日推送_${todayStamp}.html`));
+  } catch (e) { return false; }
+})();
+if (GUARD_SKIP) {
+  console.log(`当日主任务已完成（${todayStamp} 台账与推送均在），跳过重复抓取与生成，保持原台账不变；如需强制重跑请设 FORCE_DAILY=1`);
+  process.exit(0);
+}
+
 /* ==== 每日第一步：真实访问官方站点抓取最新时政/军转/北京市情，并生成政策候选 ==== */
 let fetchInfo = null;
 if (REPLAY) {
