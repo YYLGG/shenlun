@@ -1,15 +1,15 @@
 {
-  "date": "2026-12-31",
-  "fetchedAt": "2026-12-31 12:03:02",
+  "date": "2027-01-01",
+  "fetchedAt": "2027-01-01 12:03:04",
   "sources": [
     {
       "id": "gov_policy",
       "name": "中国政府网·最新政策",
       "url": "https://www.gov.cn/zhengce/zuixin/ZUIXINZHENGCE.json",
       "ok": true,
-      "total": 1128,
-      "recent": 6,
-      "latestDate": "2026-12-30"
+      "total": 1130,
+      "recent": 7,
+      "latestDate": "2026-12-31"
     },
     {
       "id": "gov_news",
@@ -17,8 +17,8 @@
       "url": "https://www.gov.cn/yaowen/liebiao/YAOWENLIEBIAO.json",
       "ok": true,
       "total": 400,
-      "recent": 61,
-      "latestDate": "2026-12-31"
+      "recent": 94,
+      "latestDate": "2027-01-01"
     },
     {
       "id": "bj_policy",
@@ -26,7 +26,7 @@
       "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/",
       "ok": true,
       "total": 999,
-      "recent": 53,
+      "recent": 67,
       "latestDate": "2026-12-31"
     },
     {
@@ -34,9 +34,9 @@
       "name": "北京市政府·要闻动态",
       "url": "https://www.beijing.gov.cn/ywdt/",
       "ok": true,
-      "total": 113,
-      "recent": 36,
-      "latestDate": "2026-12-31"
+      "total": 112,
+      "recent": 37,
+      "latestDate": "2027-01-01"
     },
     {
       "id": "bj_leaders",
@@ -44,7 +44,7 @@
       "url": "https://www.beijing.gov.cn/ywdt/dzyjs/",
       "ok": true,
       "total": 30,
-      "recent": 3,
+      "recent": 5,
       "latestDate": "2026-12-31"
     },
     {
@@ -53,8 +53,8 @@
       "url": "https://www.mva.gov.cn/sy/xx/bnxx/",
       "ok": true,
       "total": 15,
-      "recent": 3,
-      "latestDate": "2026-12-30"
+      "recent": 4,
+      "latestDate": "2026-12-31"
     },
     {
       "id": "npc_law",
@@ -62,8 +62,8 @@
       "url": "http://www.npc.gov.cn/npc/c2/c12435/c12488/",
       "ok": true,
       "total": 30,
-      "recent": 0,
-      "latestDate": "2026-11-10"
+      "recent": 9,
+      "latestDate": "2026-12-31"
     },
     {
       "id": "npc_decision",
@@ -71,8 +71,8 @@
       "url": "http://www.npc.gov.cn/npc/c2/c12435/c12489/",
       "ok": true,
       "total": 30,
-      "recent": 0,
-      "latestDate": "2026-11-18"
+      "recent": 2,
+      "latestDate": "2026-12-31"
     },
     {
       "id": "npc_legislation",
@@ -90,7 +90,7 @@
       "ok": true,
       "total": 30,
       "recent": 30,
-      "latestDate": "2026-12-30"
+      "latestDate": "2026-12-31"
     },
     {
       "id": "mod_qwfb",
@@ -99,16 +99,16 @@
       "ok": true,
       "total": 6,
       "recent": 6,
-      "latestDate": "2026-12-31"
+      "latestDate": "2027-01-01"
     },
     {
       "id": "mod_news",
       "name": "国防部网·首页要闻",
       "url": "http://www.mod.gov.cn/gfbw/sy/tt_214026/index.html",
       "ok": true,
-      "total": 28,
-      "recent": 6,
-      "latestDate": "2026-12-30"
+      "total": 26,
+      "recent": 10,
+      "latestDate": "2026-12-31"
     },
     {
       "id": "mod_xi",
@@ -116,204 +116,235 @@
       "url": "http://www.mod.gov.cn/gfbw/sy/rt/index.html",
       "ok": true,
       "total": 30,
-      "recent": 1,
-      "latestDate": "2026-12-25"
+      "recent": 4,
+      "latestDate": "2026-12-31"
     }
   ],
   "added": {
     "speeches": [
       {
-        "id": "sp25",
+        "id": "sp26",
         "date": "2026-12-31",
         "speaker": "习近平",
-        "title": "习近平致中国国际电视台开播10周年的贺信",
-        "url": "https://www.gov.cn/yaowen/liebiao/202612/content_7090152.htm"
+        "title": "全国政协举行新年茶话会 习近平发表重要讲话",
+        "url": "https://tv.cctv.com/2026/12/31/VIDEiloOCDUQOMdsyxR52hoX261231.shtml"
+      },
+      {
+        "id": "sp27",
+        "date": "2026-12-31",
+        "speaker": "习近平",
+        "title": "习近平：在全国政协新年茶话会上的讲话",
+        "url": "https://www.gov.cn/yaowen/liebiao/202612/content_7090226.htm"
       }
     ],
     "affairs": [
       {
-        "id": "a44",
-        "date": "2026-12-31",
-        "title": "习近平致中国国际电视台开播10周年的贺信",
-        "url": "https://www.gov.cn/yaowen/liebiao/202612/content_7090152.htm",
+        "id": "a49",
+        "date": "2027-01-01",
+        "title": "习近平向瑞士新任联邦主席卡西斯致贺电",
+        "url": "https://www.gov.cn/yaowen/liebiao/202701/content_7090344.htm",
         "points": [
-          "值此中国国际电视台开播10周年之际，我谨表示祝贺！",
-          "向电视台全体同志和支持中国国际传播事业的外国专家、友人致以问候！"
+          "1月1日，国家主席习近平向瑞士新任联邦主席卡西斯致贺电，祝贺他就任瑞士联邦主席。"
         ]
       },
       {
-        "id": "a45",
-        "date": "2026-12-31",
-        "title": "习近平致信祝贺中国国际电视台开播10周年",
-        "url": "https://www.gov.cn/yaowen/liebiao/202612/content_7090149.htm",
+        "id": "a50",
+        "date": "2027-01-01",
+        "title": "“在新的长征路上奋力创造新的辉煌”——以习近平同志为核心的党中央“十五五”开局之年治国理政纪实",
+        "url": "https://www.gov.cn/yaowen/liebiao/202701/content_7090340.htm",
         "points": [
-          "在中国国际电视台开播10周年之际，中共中央总书记、国家主席、中央军委主席习近平发来贺信表示祝贺，向电视台全体同志和支持中国国际传播事业的外国专家、友人致以问候。"
+          "时代滚滚向前，正是砥砺实干、勇毅担当，让一个个关键时刻化为镌刻征程的历史坐标。"
         ]
       },
       {
-        "id": "a46",
-        "date": "2026-12-31",
-        "title": "锚定目标 阔步前行——回望习近平总书记二〇二六年国内考察足迹",
-        "url": "https://www.gov.cn/yaowen/liebiao/202612/content_7090100.htm",
+        "id": "a51",
+        "date": "2027-01-01",
+        "title": "以习近平同志为核心的党中央“十五五”开局之年治国理政纪实",
+        "url": "http://www.mod.gov.cn/gfbw/qwfb/yw_214049/16509087.html",
         "points": [
-          "回望2026年，时间的标尺上标注着一个个厚重的刻度：“十五五”开局起步，中国共产党成立105周年，中国工农红军长征胜利90周年，党的二十届五中全会系统部署持之以恒推进全面从严治党。"
+          "“在新的长征路上奋力创造新的辉煌”——以习近平同志为核心的党中央“十五五”开局之年治国理政纪实 2026年，中国共产党成立105周年，“十五五”开局之年。",
+          "面对错综复杂的国际国内形势，以习近平同志为核心的党中央团结带领全党全国各族人民锐意进取、攻坚克难，统筹国内国际两个大局，统筹发展和安全，推动党和国家事业取得新进展新成效，实现“十五五”良好开局。"
         ]
       },
       {
-        "id": "a47",
-        "date": "2026-12-31",
-        "title": "习近平致中国国际电视台开播10周年的贺信",
-        "url": "http://www.mod.gov.cn/gfbw/qwfb/yw_214049/16508796.html",
+        "id": "a52",
+        "date": "2027-01-01",
+        "title": "习近平总书记二〇二七年新年贺词激励全国人民带着热爱和期许走好新的征程",
+        "url": "http://www.mod.gov.cn/gfbw/qwfb/yw_214049/16509099.html",
         "points": [
-          "值此中国国际电视台开播10周年之际，我谨表示祝贺！",
-          "向电视台全体同志和支持中国国际传播事业的外国专家、友人致以问候！",
-          "新起点上，希望你们以新时代中国特色社会主义思想为指导，践行联接中外、沟通世界的职责使命，加强国际传播能力建设，创新传播载体和方式，生动宣介中国式现代化建设成就，积极促进中外民心相通，展现可信、可爱、可敬的中国形象，为深化文明交流互鉴、推动构建人类命运共同体作出新贡献。"
+          "“新征程上的每一步，都凝结着大家辛勤的付出，积聚着奋发向上的力量，也成就着每个人的荣光和梦想。",
+          "” 辞旧迎新之际，习近平总书记发表二〇二七年新年贺词，回望发展成就，眺望壮阔征程，发出奋进号召，激励全国各族人民在新的一年砥砺初心、勇毅前行。"
         ]
       },
       {
-        "id": "a48",
-        "date": "2026-12-31",
-        "title": "军队新闻战线学习贯彻习主席致解放军报创刊70周年贺信精神纪实",
-        "url": "http://www.mod.gov.cn/gfbw/qwfb/yw_214049/16508691.html",
+        "id": "a53",
+        "date": "2027-01-01",
+        "title": "2027年1月新规手账 涉及医疗保障、耕地保护、生产安全",
+        "url": "https://www.beijing.gov.cn/ywdt/gzdt/202701/t20270101_5032755.html",
         "points": [
-          "2026年12月22日，解放军报一版头条推出消息《辽宁舰编队创造长周期海上部署纪录》，迅速在全网刷屏。",
-          "解放军新闻传播中心旗下的解放军报、新华社解放军分社、央视国防军事频道、中国军网、中国军号等平台记者奔赴边关，走向班排、走向哨所……"
+          "2027年1月新规手账，涉及医疗保障、耕地保护、生产安全"
         ]
       }
     ],
-    "mil": [],
+    "mil": [
+      {
+        "date": "2026-12-31",
+        "title": "裴金佳：奋力谱写“十五五”时期退役军人工作高质量发展新篇章",
+        "url": "https://www.mva.gov.cn/sy/xx/bnxx/202612/t20261231_589539.html"
+      }
+    ],
     "bj": [
       {
-        "date": "2026-12-31",
-        "title": "北京市人民政府办公厅关于印发《北京市加快建设分级诊疗体系实施方案》的通知",
-        "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261231_5031071.html"
+        "date": "2027-01-01",
+        "title": "2027年1月新规手账 涉及医疗保障、耕地保护、生产安全",
+        "url": "https://www.beijing.gov.cn/ywdt/gzdt/202701/t20270101_5032755.html"
       },
       {
-        "date": "2026-12-31",
-        "title": "“十五五”时期制造业绿色低碳化发展实施方案出台 本市力争2027年规上制造业企业全面绿色化达标",
-        "url": "https://www.beijing.gov.cn/zhengce/zcjd/202612/t20261231_5030603.html"
+        "date": "2027-01-01",
+        "title": "北京测绘新规1月1日起施行：推动测绘地理信息成果开放共享",
+        "url": "https://www.beijing.gov.cn/ywdt/gzdt/202701/t20270101_5032751.html"
       }
     ]
   },
   "policyCandidates": [
     {
-      "title": "中华人民共和国反间谍法实施条例",
-      "date": "2026-12-30",
-      "org": "中国政府网",
+      "title": "中华人民共和国银行业监督管理法",
+      "date": "2026-12-31",
+      "org": "全国人民代表大会常务委员会",
       "level": 1,
-      "url": "https://www.gov.cn/zhengce/content/202612/content_7090050.htm",
-      "sourceId": "gov_policy",
-      "label": "中国政府网·政策原文",
+      "url": "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261231_460000.html",
+      "sourceId": "npc_law",
+      "label": "中国人大网·原文",
       "excerpt": [
-        "《中华人民共和国反间谍法实施条例》已经2026年12月11日国务院第103次常务会议通过，现予公布，自2027年2月1日起施行。"
+        "（2003年12月27日第十届全国人民代表大会常务委员会第六次会议通过 根据2006年10月31日第十届全国人民代表大会常务委员会第二十四次会议《关于修改〈中华人民共和国银行业监督管理法〉的决定》修正 2026年12月31日第十四届全国人民代表大会常务委员会第二十六次会议修订）"
       ]
     },
     {
-      "title": "国务院办公厅关于同意《广州南沙深化粤港澳全面合作发展规划》的函",
-      "date": "2026-12-30",
-      "org": "中国政府网",
+      "title": "中华人民共和国金融法",
+      "date": "2026-12-31",
+      "org": "全国人民代表大会常务委员会",
       "level": 1,
-      "url": "https://www.gov.cn/zhengce/content/202612/content_7090037.htm",
-      "sourceId": "gov_policy",
-      "label": "中国政府网·政策原文",
+      "url": "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261231_459994.html",
+      "sourceId": "npc_law",
+      "label": "中国人大网·原文",
       "excerpt": [
-        "国务院原则同意《广州南沙深化粤港澳全面合作发展规划》，请认真组织实施。"
+        "中华人民共和国金融法_中国人大网"
       ]
     },
     {
-      "title": "北京市教育委员会关于做好北京市职业教育质量年度报告（2026年度）编制、发布和报送工作的通知",
-      "date": "2026-12-30",
-      "org": "北京市人民政府",
-      "level": 2,
-      "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261230_5029372.html",
-      "sourceId": "bj_policy",
-      "label": "北京市政府·政策原文",
+      "title": "中华人民共和国国家消防救援人员法",
+      "date": "2026-12-31",
+      "org": "全国人民代表大会常务委员会",
+      "level": 1,
+      "url": "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261231_459996.html",
+      "sourceId": "npc_law",
+      "label": "中国人大网·原文",
       "excerpt": [
-        "一、加强组织领导各区教育行政部门和各职业院校要加强对年报工作的组织领导，健全由主要领导负责的年报工作机制，安排专人负责年报的撰写，对年报框架的完整性、数据和内容的真实性以及报送工作的合规性进行检查，着力提高年报的量化性、可比性、可读性和典型性。"
+        "中华人民共和国国家消防救援人员法_中国人大网"
       ]
     },
     {
-      "title": "北京市生态环境局等7部门关于印发《北京市“十五五”时期土壤生态环境保护规划》的通知",
-      "date": "2026-12-30",
-      "org": "北京市人民政府",
-      "level": 2,
-      "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261230_5029421.html",
-      "sourceId": "bj_policy",
-      "label": "北京市政府·政策原文",
+      "title": "中华人民共和国主席令（第九十五号）",
+      "date": "2026-12-31",
+      "org": "全国人民代表大会常务委员会",
+      "level": 1,
+      "url": "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261231_459975.html",
+      "sourceId": "npc_law",
+      "label": "中国人大网·原文",
       "excerpt": [
-        "针对风险较高地块，鼓励关停退出后立即开展土壤污染状况调查。"
+        "《中华人民共和国国家消防救援人员法》已由中华人民共和国第十四届全国人民代表大会常务委员会第二十六次会议于2026年12月31日通过，现予公布，自2027年1月1日起施行。"
       ]
     },
     {
-      "title": "北京市文物局关于规范文物拍卖标的审核有关事项的通知",
-      "date": "2026-12-30",
-      "org": "北京市人民政府",
-      "level": 2,
-      "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261230_5029297.html",
-      "sourceId": "bj_policy",
-      "label": "北京市政府·政策原文",
+      "title": "中华人民共和国主席令（第九十六号）",
+      "date": "2026-12-31",
+      "org": "全国人民代表大会常务委员会",
+      "level": 1,
+      "url": "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261231_459976.html",
+      "sourceId": "npc_law",
+      "label": "中国人大网·原文",
       "excerpt": [
-        "京文物〔2026〕1811号北京市各文物拍卖企业：2020年，为保证疫情期间我市文物拍卖的市场活力，北京市文物局向符合条件的企业推行线上拍卖标的审核阶段性便利措施，并规定疫情响应结束时即自行废止。"
+        "中华人民共和国主席令_中国人大网"
       ]
     },
     {
-      "title": "北京市教育委员会关于开展2026年北京市高等学校教学名师激励项目推荐工作的通知",
-      "date": "2026-12-30",
-      "org": "北京市人民政府",
-      "level": 2,
-      "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261230_5028731.html",
-      "sourceId": "bj_policy",
-      "label": "北京市政府·政策原文",
+      "title": "中华人民共和国主席令（第九十四号）",
+      "date": "2026-12-31",
+      "org": "全国人民代表大会常务委员会",
+      "level": 1,
+      "url": "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261231_459974.html",
+      "sourceId": "npc_law",
+      "label": "中国人大网·原文",
       "excerpt": [
-        "京教函〔2026〕516号各有关高等学校：为深入贯彻党的二十大关于加快建设教育强国的战略部署，落实《教育强国建设规划纲要》和《加快建设教育强国首善之区三年行动计划》相关要求，弘扬教育家精神，落实立德树人根本任务，经研究。"
+        "中华人民共和国主席令_中国人大网"
       ]
     },
     {
-      "title": "北京市教育委员会 北京市人力资源和社会保障局关于做好2027届普通高校毕业生就业创业工作的通知",
-      "date": "2026-12-30",
+      "title": "中华人民共和国主席令（第九十三号）",
+      "date": "2026-12-31",
+      "org": "全国人民代表大会常务委员会",
+      "level": 1,
+      "url": "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261231_459973.html",
+      "sourceId": "npc_law",
+      "label": "中国人大网·原文",
+      "excerpt": ""
+    },
+    {
+      "title": "中华人民共和国主席令（第九十二号）",
+      "date": "2026-12-31",
+      "org": "全国人民代表大会常务委员会",
+      "level": 1,
+      "url": "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261231_459972.html",
+      "sourceId": "npc_law",
+      "label": "中国人大网·原文",
+      "excerpt": ""
+    },
+    {
+      "title": "全国人民代表大会常务委员会关于召开第十四届全国人民代表大会第五次会议的决定",
+      "date": "2026-12-31",
+      "org": "全国人民代表大会常务委员会",
+      "level": 1,
+      "url": "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261231_459983.html",
+      "sourceId": "npc_decision",
+      "label": "中国人大网·原文",
+      "excerpt": ""
+    },
+    {
+      "title": "全国人民代表大会常务委员会公告〔十四届〕第二十一号",
+      "date": "2026-12-31",
+      "org": "全国人民代表大会常务委员会",
+      "level": 1,
+      "url": "http://www.npc.gov.cn/npc/c2/c30834/202612/t20261231_459985.html",
+      "sourceId": "npc_decision",
+      "label": "中国人大网·原文",
+      "excerpt": ""
+    },
+    {
+      "title": "北京市人民政府关于修订公布大运河（北京段）保护范围及建设控制地带的通知",
+      "date": "2026-12-31",
       "org": "北京市人民政府",
       "level": 2,
-      "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261230_5028458.html",
+      "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261231_5031131.html",
       "sourceId": "bj_policy",
       "label": "北京市政府·政策原文",
       "excerpt": ""
     },
     {
-      "title": "北京市经济和信息化局关于印发《北京市“十五五”时期制造业绿色低碳化发展实施方案》的通知",
-      "date": "2026-12-30",
+      "title": "北京市商务局 中华人民共和国北京海关等部门印发《北京市关于促进综合保税区扩能提质的实施方案》的通知",
+      "date": "2026-12-31",
       "org": "北京市人民政府",
       "level": 2,
-      "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261230_5028118.html",
-      "sourceId": "bj_policy",
-      "label": "北京市政府·政策原文",
-      "excerpt": ""
-    },
-    {
-      "title": "北京市住房和城乡建设委员会 北京市市场监督管理局关于修订《北京市住房租赁合同》示范文本的通知",
-      "date": "2026-12-29",
-      "org": "北京市人民政府",
-      "level": 2,
-      "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261229_5026723.html",
-      "sourceId": "bj_policy",
-      "label": "北京市政府·政策原文",
-      "excerpt": ""
-    },
-    {
-      "title": "北京市广播电视局关于印发 《北京市“十五五”时期广播电视和网络视听发展规划》的通知",
-      "date": "2026-12-29",
-      "org": "北京市人民政府",
-      "level": 2,
-      "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261229_5026247.html",
+      "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261231_5031518.html",
       "sourceId": "bj_policy",
       "label": "北京市政府·政策原文",
       "excerpt": ""
     }
   ],
-  "detailsFetched": 14,
+  "detailsFetched": 16,
   "errors": [],
   "policyAudit": {
-    "totalSinceJune": 74,
-    "covered": 72,
+    "totalSinceJune": 76,
+    "covered": 74,
     "missing": 2,
     "items": [
       {
@@ -331,17 +362,17 @@
     ]
   },
   "totals": {
-    "MATERIALS": 167,
-    "AFFAIRS": 74,
-    "MIL_DATA": 14,
-    "BJ_DATA": 22,
-    "LEADER_SPEECHES": 25,
-    "latestAffairDate": "2026-12-31"
+    "MATERIALS": 170,
+    "AFFAIRS": 79,
+    "MIL_DATA": 15,
+    "BJ_DATA": 24,
+    "LEADER_SPEECHES": 27,
+    "latestAffairDate": "2027-01-01"
   },
   "dailyNew": {
-    "date": "2026-12-31",
-    "total": 10,
-    "note": "",
+    "date": "2027-01-01",
+    "total": 13,
+    "note": "新建「重要讲话专题」，集中收录习近平主席与张升民副主席等讲话/文章 2 篇（含历史回溯）",
     "groups": [
       {
         "view": "speeches",
@@ -350,9 +381,16 @@
           {
             "view": "speeches",
             "date": "2026-12-31",
-            "added": "2026-12-31",
-            "title": "习近平致中国国际电视台开播10周年的贺信",
-            "url": "https://www.gov.cn/yaowen/liebiao/202612/content_7090152.htm"
+            "added": "2027-01-01",
+            "title": "全国政协举行新年茶话会 习近平发表重要讲话",
+            "url": "https://tv.cctv.com/2026/12/31/VIDEiloOCDUQOMdsyxR52hoX261231.shtml"
+          },
+          {
+            "view": "speeches",
+            "date": "2026-12-31",
+            "added": "2027-01-01",
+            "title": "习近平：在全国政协新年茶话会上的讲话",
+            "url": "https://www.gov.cn/yaowen/liebiao/202612/content_7090226.htm"
           }
         ]
       },
@@ -362,24 +400,24 @@
         "items": [
           {
             "view": "library",
-            "date": "2026-12-30",
-            "added": "2026-12-31",
-            "title": "国务院关于做好自由贸易试验区第八批改革试点经验复制推广工作的通知",
-            "url": "https://www.gov.cn/zhengce/content/202612/content_7090028.htm"
+            "date": "2026-12-31",
+            "added": "2027-01-01",
+            "title": "国务院办公厅关于开展第三次全国污染源普查的通知",
+            "url": "https://www.gov.cn/zhengce/zhengceku/202612/content_7090196.htm"
           },
           {
             "view": "library",
             "date": "2026-12-31",
-            "added": "2026-12-31",
-            "title": "中共北京市委 北京市人民政府关于印发《北京市“十五五”时期加强全国文化中心建设规划》的通知",
-            "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261230_5028621.html"
+            "added": "2027-01-01",
+            "title": "北京市经济和信息化局 北京市科学技术委员会、中关村科技园区管理委员会关于印发《北京市推动未来产业发展实施方案（2026-2030年）》的通知",
+            "url": "https://jxj.beijing.gov.cn/zwgk/2024zcwj/202612/t20261231_5032141.html"
           },
           {
             "view": "library",
             "date": "2026-12-31",
-            "added": "2026-12-31",
-            "title": "北京市人民政府办公厅关于印发《北京市加快建设分级诊疗体系实施方案》的通知",
-            "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261231_5031071.html"
+            "added": "2027-01-01",
+            "title": "北京市生态环境局 北京市发展和改革委员会等部门关于印发《北京市应对气候变化行动方案（2026—2030年）》的通知",
+            "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261231_5031559.html"
           }
         ]
       },
@@ -389,31 +427,51 @@
         "items": [
           {
             "view": "affairs",
-            "date": "2026-12-31",
+            "date": "2027-01-01",
             "added": "",
-            "title": "习近平致中国国际电视台开播10周年的贺信",
-            "url": "https://www.gov.cn/yaowen/liebiao/202612/content_7090152.htm"
+            "title": "习近平向瑞士新任联邦主席卡西斯致贺电",
+            "url": "https://www.gov.cn/yaowen/liebiao/202701/content_7090344.htm"
           },
           {
             "view": "affairs",
-            "date": "2026-12-31",
+            "date": "2027-01-01",
             "added": "",
-            "title": "习近平致信祝贺中国国际电视台开播10周年",
-            "url": "https://www.gov.cn/yaowen/liebiao/202612/content_7090149.htm"
+            "title": "“在新的长征路上奋力创造新的辉煌”——以习近平同志为核心的党中央“十五五”开局之年治国理政纪实",
+            "url": "https://www.gov.cn/yaowen/liebiao/202701/content_7090340.htm"
           },
           {
             "view": "affairs",
-            "date": "2026-12-31",
+            "date": "2027-01-01",
             "added": "",
-            "title": "锚定目标 阔步前行——回望习近平总书记二〇二六年国内考察足迹",
-            "url": "https://www.gov.cn/yaowen/liebiao/202612/content_7090100.htm"
+            "title": "以习近平同志为核心的党中央“十五五”开局之年治国理政纪实",
+            "url": "http://www.mod.gov.cn/gfbw/qwfb/yw_214049/16509087.html"
           },
           {
             "view": "affairs",
+            "date": "2027-01-01",
+            "added": "",
+            "title": "习近平总书记二〇二七年新年贺词激励全国人民带着热爱和期许走好新的征程",
+            "url": "http://www.mod.gov.cn/gfbw/qwfb/yw_214049/16509099.html"
+          },
+          {
+            "view": "affairs",
+            "date": "2027-01-01",
+            "added": "",
+            "title": "2027年1月新规手账 涉及医疗保障、耕地保护、生产安全",
+            "url": "https://www.beijing.gov.cn/ywdt/gzdt/202701/t20270101_5032755.html"
+          }
+        ]
+      },
+      {
+        "view": "mil",
+        "name": "军转特色",
+        "items": [
+          {
+            "view": "mil",
             "date": "2026-12-31",
             "added": "",
-            "title": "军队新闻战线学习贯彻习主席致解放军报创刊70周年贺信精神纪实",
-            "url": "http://www.mod.gov.cn/gfbw/qwfb/yw_214049/16508691.html"
+            "title": "裴金佳：奋力谱写“十五五”时期退役军人工作高质量发展新篇章",
+            "url": "https://www.mva.gov.cn/sy/xx/bnxx/202612/t20261231_589539.html"
           }
         ]
       },
@@ -423,17 +481,17 @@
         "items": [
           {
             "view": "bj",
-            "date": "2026-12-31",
+            "date": "2027-01-01",
             "added": "",
-            "title": "北京市人民政府办公厅关于印发《北京市加快建设分级诊疗体系实施方案》的通知",
-            "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261231_5031071.html"
+            "title": "2027年1月新规手账 涉及医疗保障、耕地保护、生产安全",
+            "url": "https://www.beijing.gov.cn/ywdt/gzdt/202701/t20270101_5032755.html"
           },
           {
             "view": "bj",
-            "date": "2026-12-31",
+            "date": "2027-01-01",
             "added": "",
-            "title": "“十五五”时期制造业绿色低碳化发展实施方案出台 本市力争2027年规上制造业企业全面绿色化达标",
-            "url": "https://www.beijing.gov.cn/zhengce/zcjd/202612/t20261231_5030603.html"
+            "title": "北京测绘新规1月1日起施行：推动测绘地理信息成果开放共享",
+            "url": "https://www.beijing.gov.cn/ywdt/gzdt/202701/t20270101_5032751.html"
           }
         ]
       }
