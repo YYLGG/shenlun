@@ -1,7 +1,7 @@
 /* 由 fetch_official.js 自动生成，供网页读取每日真实抓取结果 */
 const FETCH_LEDGER = {
-  "date": "2027-01-01",
-  "fetchedAt": "2027-01-01 12:03:04",
+  "date": "2027-01-02",
+  "fetchedAt": "2027-01-02 12:02:21",
   "sources": [
     {
       "id": "gov_policy",
@@ -18,8 +18,8 @@ const FETCH_LEDGER = {
       "url": "https://www.gov.cn/yaowen/liebiao/YAOWENLIEBIAO.json",
       "ok": true,
       "total": 400,
-      "recent": 94,
-      "latestDate": "2027-01-01"
+      "recent": 93,
+      "latestDate": "2027-01-02"
     },
     {
       "id": "bj_policy",
@@ -27,7 +27,7 @@ const FETCH_LEDGER = {
       "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/",
       "ok": true,
       "total": 999,
-      "recent": 67,
+      "recent": 55,
       "latestDate": "2026-12-31"
     },
     {
@@ -35,9 +35,9 @@ const FETCH_LEDGER = {
       "name": "北京市政府·要闻动态",
       "url": "https://www.beijing.gov.cn/ywdt/",
       "ok": true,
-      "total": 112,
-      "recent": 37,
-      "latestDate": "2027-01-01"
+      "total": 113,
+      "recent": 36,
+      "latestDate": "2027-01-02"
     },
     {
       "id": "bj_leaders",
@@ -54,7 +54,7 @@ const FETCH_LEDGER = {
       "url": "https://www.mva.gov.cn/sy/xx/bnxx/",
       "ok": true,
       "total": 15,
-      "recent": 4,
+      "recent": 3,
       "latestDate": "2026-12-31"
     },
     {
@@ -81,7 +81,7 @@ const FETCH_LEDGER = {
       "url": "http://www.npc.gov.cn/npc/c2/c183/c199/",
       "ok": true,
       "total": 30,
-      "recent": 18,
+      "recent": 4,
       "latestDate": "2026-12-28"
     },
     {
@@ -108,7 +108,7 @@ const FETCH_LEDGER = {
       "url": "http://www.mod.gov.cn/gfbw/sy/tt_214026/index.html",
       "ok": true,
       "total": 26,
-      "recent": 10,
+      "recent": 9,
       "latestDate": "2026-12-31"
     },
     {
@@ -117,93 +117,84 @@ const FETCH_LEDGER = {
       "url": "http://www.mod.gov.cn/gfbw/sy/rt/index.html",
       "ok": true,
       "total": 30,
-      "recent": 4,
+      "recent": 3,
       "latestDate": "2026-12-31"
     }
   ],
   "added": {
     "speeches": [
       {
-        "id": "sp26",
-        "date": "2026-12-31",
+        "id": "sp28",
+        "date": "2027-01-01",
         "speaker": "习近平",
-        "title": "全国政协举行新年茶话会 习近平发表重要讲话",
-        "url": "https://tv.cctv.com/2026/12/31/VIDEiloOCDUQOMdsyxR52hoX261231.shtml"
-      },
-      {
-        "id": "sp27",
-        "date": "2026-12-31",
-        "speaker": "习近平",
-        "title": "习近平：在全国政协新年茶话会上的讲话",
-        "url": "https://www.gov.cn/yaowen/liebiao/202612/content_7090226.htm"
+        "title": "人民书写历史 实干铸就辉煌——习近平总书记在全国政协新年茶话会上的重要讲话激励广大干部群众满怀信心昂扬奋进",
+        "url": "https://www.gov.cn/yaowen/liebiao/202701/content_7090354.htm"
       }
     ],
     "affairs": [
       {
-        "id": "a49",
-        "date": "2027-01-01",
-        "title": "习近平向瑞士新任联邦主席卡西斯致贺电",
-        "url": "https://www.gov.cn/yaowen/liebiao/202701/content_7090344.htm",
+        "id": "a54",
+        "date": "2027-01-02",
+        "title": "蒸蒸日上的中国为世界增添信心与希望——习近平主席二〇二七年新年贺词引发国际社会热烈反响",
+        "url": "https://www.gov.cn/yaowen/liebiao/202701/content_7090373.htm",
         "points": [
-          "1月1日，国家主席习近平向瑞士新任联邦主席卡西斯致贺电，祝贺他就任瑞士联邦主席。"
+          "新年前夕，国家主席习近平发表二〇二七年新年贺词。",
+          "多国人士在接受新华社记者采访时表示，习近平主席的新年贺词总结中国在“十五五”开局之年取得的丰硕成果，充分彰显奋发向上的中国韧性十足、活力满满，也有力展现胸怀天下的中国开放包容、担当作为，给动荡不安的世界带来信心与希望，期待同中国一起同行大道，共创更加美好的未来。"
         ]
       },
       {
-        "id": "a50",
-        "date": "2027-01-01",
-        "title": "“在新的长征路上奋力创造新的辉煌”——以习近平同志为核心的党中央“十五五”开局之年治国理政纪实",
-        "url": "https://www.gov.cn/yaowen/liebiao/202701/content_7090340.htm",
+        "id": "a55",
+        "date": "2027-01-02",
+        "title": "首都机场⇌北京CBD巴士1月1日开通",
+        "url": "https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202701/t20270102_5033490.html",
         "points": [
-          "时代滚滚向前，正是砥砺实干、勇毅担当，让一个个关键时刻化为镌刻征程的历史坐标。"
+          "2027年1月1日，首都机场至北京CBD的巴士线路将开通！",
+          "一条连接空港与北京CBD的地面通勤通道，将进一步打通机场、东部居住区与核心商务区，为企业商务客流、常住居民、轨道交通换乘客流提供新选择。"
         ]
       },
       {
-        "id": "a51",
+        "id": "a56",
         "date": "2027-01-01",
-        "title": "以习近平同志为核心的党中央“十五五”开局之年治国理政纪实",
-        "url": "http://www.mod.gov.cn/gfbw/qwfb/yw_214049/16509087.html",
+        "title": "习近平向瑞士新任联邦主席致贺电",
+        "url": "https://tv.cctv.com/2027/01/01/VIDE10jkuEX3Xpsim01xp2la270101.shtml",
         "points": [
-          "“在新的长征路上奋力创造新的辉煌”——以习近平同志为核心的党中央“十五五”开局之年治国理政纪实 2026年，中国共产党成立105周年，“十五五”开局之年。",
-          "面对错综复杂的国际国内形势，以习近平同志为核心的党中央团结带领全党全国各族人民锐意进取、攻坚克难，统筹国内国际两个大局，统筹发展和安全，推动党和国家事业取得新进展新成效，实现“十五五”良好开局。"
+          "央视网消息 （新闻联播）：1月1日，国家主席习近平向瑞士新任联邦主席卡西斯致贺电，祝贺他就任瑞士联邦主席。",
+          "习近平指出，中瑞创新战略伙伴关系历经10多年发展，始终走在中欧关系前列，成为不同大小、不同社会制度国家交往合作的典范。",
+          "去年10月，双方签署自贸协定升级议定书，向国际社会发出两国支持开放自由合作的明确信号，体现了中瑞携手推进普惠包容的经济全球化的坚定立场，为国际社会提供了积极示范。"
         ]
       },
       {
-        "id": "a52",
+        "id": "a57",
         "date": "2027-01-01",
-        "title": "习近平总书记二〇二七年新年贺词激励全国人民带着热爱和期许走好新的征程",
-        "url": "http://www.mod.gov.cn/gfbw/qwfb/yw_214049/16509099.html",
+        "title": "《求是》杂志发表习近平总书记重要文章《深入学习贯彻党的二十届五中全会精神》",
+        "url": "https://tv.cctv.com/2027/01/01/VIDEAg7KHN0K52qmspBkZJ1m270101.shtml",
         "points": [
-          "“新征程上的每一步，都凝结着大家辛勤的付出，积聚着奋发向上的力量，也成就着每个人的荣光和梦想。",
-          "” 辞旧迎新之际，习近平总书记发表二〇二七年新年贺词，回望发展成就，眺望壮阔征程，发出奋进号召，激励全国各族人民在新的一年砥砺初心、勇毅前行。"
+          "央视网消息 （新闻联播）：2027年1月1日出版的第1期《求是》杂志发表中共中央总书记、国家主席、中央军委主席习近平的重要文章《深入学习贯彻党的二十届五中全会精神》。",
+          "文章指出，治国必先治党、治党务必从严、党强才能国强。",
+          "我们党要长期执政，团结带领全国各族人民顺利推进中国式现代化，完成强国建设、民族复兴伟业，如果不正视党的建设面临的突出问题、以严实举措把党治理好建设强，那就不可能做到。"
         ]
       },
       {
-        "id": "a53",
+        "id": "a58",
         "date": "2027-01-01",
-        "title": "2027年1月新规手账 涉及医疗保障、耕地保护、生产安全",
-        "url": "https://www.beijing.gov.cn/ywdt/gzdt/202701/t20270101_5032755.html",
+        "title": "刘国中在北京调研农业普查工作时强调 精心组织开展现场登记 高质量完成农业普查任务",
+        "url": "https://tv.cctv.com/2027/01/01/VIDEjp4IE4zcQ5jv4gb5mbxe270101.shtml",
         "points": [
-          "2027年1月新规手账，涉及医疗保障、耕地保护、生产安全"
+          "刘国中在北京调研农业普查工作时强调：精心组织开展现场登记，高质量完成农业普查任务。"
         ]
       }
     ],
-    "mil": [
-      {
-        "date": "2026-12-31",
-        "title": "裴金佳：奋力谱写“十五五”时期退役军人工作高质量发展新篇章",
-        "url": "https://www.mva.gov.cn/sy/xx/bnxx/202612/t20261231_589539.html"
-      }
-    ],
+    "mil": [],
     "bj": [
       {
-        "date": "2027-01-01",
-        "title": "2027年1月新规手账 涉及医疗保障、耕地保护、生产安全",
-        "url": "https://www.beijing.gov.cn/ywdt/gzdt/202701/t20270101_5032755.html"
+        "date": "2027-01-02",
+        "title": "免签红利持续释放 2026年北京口岸外籍客流同比增长28.9%",
+        "url": "https://www.beijing.gov.cn/ywdt/gzdt/202701/t20270102_5033468.html"
       },
       {
-        "date": "2027-01-01",
-        "title": "北京测绘新规1月1日起施行：推动测绘地理信息成果开放共享",
-        "url": "https://www.beijing.gov.cn/ywdt/gzdt/202701/t20270101_5032751.html"
+        "date": "2027-01-02",
+        "title": "首都机场⇌北京CBD巴士1月1日开通",
+        "url": "https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202701/t20270102_5033490.html"
       }
     ]
   },
@@ -341,7 +332,7 @@ const FETCH_LEDGER = {
       "excerpt": ""
     }
   ],
-  "detailsFetched": 16,
+  "detailsFetched": 14,
   "errors": [],
   "policyAudit": {
     "totalSinceJune": 76,
@@ -363,17 +354,17 @@ const FETCH_LEDGER = {
     ]
   },
   "totals": {
-    "MATERIALS": 170,
-    "AFFAIRS": 79,
+    "MATERIALS": 173,
+    "AFFAIRS": 84,
     "MIL_DATA": 15,
-    "BJ_DATA": 24,
-    "LEADER_SPEECHES": 27,
-    "latestAffairDate": "2027-01-01"
+    "BJ_DATA": 26,
+    "LEADER_SPEECHES": 28,
+    "latestAffairDate": "2027-01-02"
   },
   "dailyNew": {
-    "date": "2027-01-01",
-    "total": 13,
-    "note": "新建「重要讲话专题」，集中收录习近平主席与张升民副主席等讲话/文章 2 篇（含历史回溯）",
+    "date": "2027-01-02",
+    "total": 11,
+    "note": "新建「重要讲话专题」，集中收录习近平主席与张升民副主席等讲话/文章 1 篇（含历史回溯）",
     "groups": [
       {
         "view": "speeches",
@@ -381,17 +372,10 @@ const FETCH_LEDGER = {
         "items": [
           {
             "view": "speeches",
-            "date": "2026-12-31",
-            "added": "2027-01-01",
-            "title": "全国政协举行新年茶话会 习近平发表重要讲话",
-            "url": "https://tv.cctv.com/2026/12/31/VIDEiloOCDUQOMdsyxR52hoX261231.shtml"
-          },
-          {
-            "view": "speeches",
-            "date": "2026-12-31",
-            "added": "2027-01-01",
-            "title": "习近平：在全国政协新年茶话会上的讲话",
-            "url": "https://www.gov.cn/yaowen/liebiao/202612/content_7090226.htm"
+            "date": "2027-01-01",
+            "added": "2027-01-02",
+            "title": "人民书写历史 实干铸就辉煌——习近平总书记在全国政协新年茶话会上的重要讲话激励广大干部群众满怀信心昂扬奋进",
+            "url": "https://www.gov.cn/yaowen/liebiao/202701/content_7090354.htm"
           }
         ]
       },
@@ -402,23 +386,23 @@ const FETCH_LEDGER = {
           {
             "view": "library",
             "date": "2026-12-31",
-            "added": "2027-01-01",
-            "title": "国务院办公厅关于开展第三次全国污染源普查的通知",
-            "url": "https://www.gov.cn/zhengce/zhengceku/202612/content_7090196.htm"
+            "added": "2027-01-02",
+            "title": "国务院关于修改和废止部分行政法规的决定（国务院令第854号）",
+            "url": "https://www.gov.cn/zhengce/content/202612/content_7090197.htm"
           },
           {
             "view": "library",
             "date": "2026-12-31",
-            "added": "2027-01-01",
-            "title": "北京市经济和信息化局 北京市科学技术委员会、中关村科技园区管理委员会关于印发《北京市推动未来产业发展实施方案（2026-2030年）》的通知",
-            "url": "https://jxj.beijing.gov.cn/zwgk/2024zcwj/202612/t20261231_5032141.html"
+            "added": "2027-01-02",
+            "title": "北京市科学技术委员会、中关村科技园区管理委员会等4部门印发《北京市支持类器官和器官芯片技术创新与应用的若干措施》的通知",
+            "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261231_5031822.html"
           },
           {
             "view": "library",
             "date": "2026-12-31",
-            "added": "2027-01-01",
-            "title": "北京市生态环境局 北京市发展和改革委员会等部门关于印发《北京市应对气候变化行动方案（2026—2030年）》的通知",
-            "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261231_5031559.html"
+            "added": "2027-01-02",
+            "title": "北京市中医药管理局 北京市卫生健康委员会关于印发《北京市“十五五”时期中医药发展规划》的通知",
+            "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261231_5031874.html"
           }
         ]
       },
@@ -428,51 +412,38 @@ const FETCH_LEDGER = {
         "items": [
           {
             "view": "affairs",
-            "date": "2027-01-01",
+            "date": "2027-01-02",
             "added": "",
-            "title": "习近平向瑞士新任联邦主席卡西斯致贺电",
-            "url": "https://www.gov.cn/yaowen/liebiao/202701/content_7090344.htm"
+            "title": "蒸蒸日上的中国为世界增添信心与希望——习近平主席二〇二七年新年贺词引发国际社会热烈反响",
+            "url": "https://www.gov.cn/yaowen/liebiao/202701/content_7090373.htm"
+          },
+          {
+            "view": "affairs",
+            "date": "2027-01-02",
+            "added": "",
+            "title": "首都机场⇌北京CBD巴士1月1日开通",
+            "url": "https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202701/t20270102_5033490.html"
           },
           {
             "view": "affairs",
             "date": "2027-01-01",
             "added": "",
-            "title": "“在新的长征路上奋力创造新的辉煌”——以习近平同志为核心的党中央“十五五”开局之年治国理政纪实",
-            "url": "https://www.gov.cn/yaowen/liebiao/202701/content_7090340.htm"
+            "title": "习近平向瑞士新任联邦主席致贺电",
+            "url": "https://tv.cctv.com/2027/01/01/VIDE10jkuEX3Xpsim01xp2la270101.shtml"
           },
           {
             "view": "affairs",
             "date": "2027-01-01",
             "added": "",
-            "title": "以习近平同志为核心的党中央“十五五”开局之年治国理政纪实",
-            "url": "http://www.mod.gov.cn/gfbw/qwfb/yw_214049/16509087.html"
+            "title": "《求是》杂志发表习近平总书记重要文章《深入学习贯彻党的二十届五中全会精神》",
+            "url": "https://tv.cctv.com/2027/01/01/VIDEAg7KHN0K52qmspBkZJ1m270101.shtml"
           },
           {
             "view": "affairs",
             "date": "2027-01-01",
             "added": "",
-            "title": "习近平总书记二〇二七年新年贺词激励全国人民带着热爱和期许走好新的征程",
-            "url": "http://www.mod.gov.cn/gfbw/qwfb/yw_214049/16509099.html"
-          },
-          {
-            "view": "affairs",
-            "date": "2027-01-01",
-            "added": "",
-            "title": "2027年1月新规手账 涉及医疗保障、耕地保护、生产安全",
-            "url": "https://www.beijing.gov.cn/ywdt/gzdt/202701/t20270101_5032755.html"
-          }
-        ]
-      },
-      {
-        "view": "mil",
-        "name": "军转特色",
-        "items": [
-          {
-            "view": "mil",
-            "date": "2026-12-31",
-            "added": "",
-            "title": "裴金佳：奋力谱写“十五五”时期退役军人工作高质量发展新篇章",
-            "url": "https://www.mva.gov.cn/sy/xx/bnxx/202612/t20261231_589539.html"
+            "title": "刘国中在北京调研农业普查工作时强调 精心组织开展现场登记 高质量完成农业普查任务",
+            "url": "https://tv.cctv.com/2027/01/01/VIDEjp4IE4zcQ5jv4gb5mbxe270101.shtml"
           }
         ]
       },
@@ -482,17 +453,17 @@ const FETCH_LEDGER = {
         "items": [
           {
             "view": "bj",
-            "date": "2027-01-01",
+            "date": "2027-01-02",
             "added": "",
-            "title": "2027年1月新规手账 涉及医疗保障、耕地保护、生产安全",
-            "url": "https://www.beijing.gov.cn/ywdt/gzdt/202701/t20270101_5032755.html"
+            "title": "免签红利持续释放 2026年北京口岸外籍客流同比增长28.9%",
+            "url": "https://www.beijing.gov.cn/ywdt/gzdt/202701/t20270102_5033468.html"
           },
           {
             "view": "bj",
-            "date": "2027-01-01",
+            "date": "2027-01-02",
             "added": "",
-            "title": "北京测绘新规1月1日起施行：推动测绘地理信息成果开放共享",
-            "url": "https://www.beijing.gov.cn/ywdt/gzdt/202701/t20270101_5032751.html"
+            "title": "首都机场⇌北京CBD巴士1月1日开通",
+            "url": "https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202701/t20270102_5033490.html"
           }
         ]
       }
